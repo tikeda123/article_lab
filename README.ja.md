@@ -57,6 +57,7 @@ READMEを更新する場合は、英語版と日本語版の実験目的、正�
 | `lab_10` | BTC ファットテール実務・Fragility診断 | BTC / Nasdaq / S&P 500 / Dow / DAX 240分足とBTCUSDT Funding Rate | [README](lab_10/README.md) | [日本語材料](lab_10/article_materials_btc_only/README.ja.md) | `lab_10/outputs/report/lab_10_experiment_report.md`, `lab_10/outputs/tables/fragility_matrix.csv` |
 | `lab_11` | FX 2年金利差トレンドフィルター | EURUSD / USDJPY 日次価格、USD / EUR / JPY 2年金利、FX Nexus レジーム・コスト文脈 | [README](lab_11/README.md) | [日本語](lab_11/README.ja.md) | `lab_11/outputs/yield_spread_filter/` |
 | `lab_12` | ポートフォリオ分散・共分散・ファットテール | 外部データなし。固定シードの人工実験 | [README](lab_12/README.md) | [日本語](lab_12/README.ja.md) | `lab_12/figs/` |
+| `lab_13` | トレンドとドリフト：ドリフト抽出の数学的限界 | 外部データなし。固定シードの人工市場 | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 
 ## lab_1 概要
 
@@ -257,6 +258,23 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 | 正本出力 | `lab_12/figs/` |
 | 位置づけ | 分散効果とテールリスクの教育用診断。実運用ポートフォリオではない |
 
+## lab_13 概要
+
+`lab_13` は、Qiita記事「なぜ、これほど明確なトレンドを予測できないのか？ ―― 金融市場におけるドリフト抽出の数学的限界」（リンクは公開後に追記）に対応するラボである。
+
+解析計算と固定シードのモンテカルロ・シミュレーションで、記事の主張を検証する。検証するのは次の点だ。ドリフトがゼロでも強いトレンドが現れる頻度。真のドリフトを知っていても、翌日の上昇確率が約51%にとどまる理由。年率8%のドリフトを見分けるのに必要な年数。1分足にしてもドリフトの情報が増えない理由。そして、ドリフトが変わる市場では、最適なカルマンフィルタでもMSEを約7%しか減らせず、機械学習を含むどの推定器もそれを下回れないこと。
+
+| 項目 | 内容 |
+|---|---|
+| 詳細説明 | [lab_13/README.ja.md](lab_13/README.ja.md) |
+| 英語版 | [lab_13/README.md](lab_13/README.md) |
+| 記事 | 公開後に追記 |
+| 記事原稿 | `lab_13/article/drift_article_qiita.md` |
+| 実験コード | `lab_13/v01_analytic.py` から `lab_13/v12_regime.py`。一括実行は `lab_13/run_all.py` |
+| 入力データ | なし。各スクリプト内で人工市場を生成 |
+| 正本出力 | `lab_13/results/` |
+| 位置づけ | ドリフト推定の限界を確かめる教育用の検証。完成した売買戦略ではない |
+
 ## 使い方
 
 英語圏の読者は、各ラボの `README.md` を読む。
@@ -274,6 +292,7 @@ sed -n '1,220p' lab_9/README.md
 sed -n '1,220p' lab_10/README.md
 sed -n '1,220p' lab_11/README.md
 sed -n '1,220p' lab_12/README.md
+sed -n '1,220p' lab_13/README.md
 ```
 
 日本語記事や日本語での作業では、各ラボの `README.ja.md` を読む。
@@ -291,6 +310,7 @@ sed -n '1,220p' lab_9/README.ja.md
 sed -n '1,220p' lab_10/article_materials_btc_only/README.ja.md
 sed -n '1,220p' lab_11/README.ja.md
 sed -n '1,220p' lab_12/README.ja.md
+sed -n '1,220p' lab_13/README.ja.md
 ```
 
 実験を再生成する場合も、各ラボREADMEに記載されたコマンドを正本とする。
@@ -387,6 +407,14 @@ python3 lab_12/exp5_fat_tail_strategies.py
 
 各スクリプトは記事用の図を `lab_12/figs/` に直接出力する。
 
+`lab_13` も外部の市場データを必要としない。リポジトリルートから、12本の検証スクリプトを一括で実行する。
+
+```bash
+python3 lab_13/run_all.py
+```
+
+図・CSV・スクリプトごとのログは `lab_13/results/` に直接出力される。
+
 スクリプトが `--output-dir` や `--outdir` を提供している場合は、既存の正本出力を壊さず試すために一時ディレクトリへ出力する。
 
 ## 管理方針
@@ -396,5 +424,5 @@ python3 lab_12/exp5_fat_tail_strategies.py
 - ルート README は索引とラボ一覧に限定する。
 - 実験の詳細、再現コマンド、主要結果、注意点は各 `lab_xxx/README.md` と `lab_xxx/README.ja.md` に書く。
 - コードから再生成できる成果物は、各ラボ内の専用出力ディレクトリにまとめる。
-- 新しい記事・実験を追加する場合は、`lab_13`、`lab_14` のように新しいディレクトリを作る。
+- 新しい記事・実験を追加する場合は、`lab_14`、`lab_15` のように新しいディレクトリを作る。
 - 記事本文に使う数値は、各ラボの正本出力CSV、JSON、Markdownから引用する。

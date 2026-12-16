@@ -57,6 +57,7 @@ The root README should not duplicate full experiment procedures. It should point
 | `lab_10` | BTC fragility diagnostics for fat-tail risk practice | BTC / Nasdaq / S&P 500 / Dow / DAX 240-minute bars plus BTCUSDT Funding Rate | [README](lab_10/README.md) | [日本語材料](lab_10/article_materials_btc_only/README.ja.md) | `lab_10/outputs/report/lab_10_experiment_report.md`, `lab_10/outputs/tables/fragility_matrix.csv` |
 | `lab_11` | FX 2Y yield-spread trend filter | EURUSD / USDJPY daily prices, USD / EUR / JPY 2Y yields, and FX Nexus regime/cost context | [README](lab_11/README.md) | [日本語](lab_11/README.ja.md) | `lab_11/outputs/yield_spread_filter/` |
 | `lab_12` | Portfolio diversification, covariance, and fat-tail risk | No external data; fixed-seed synthetic experiments | [README](lab_12/README.md) | [日本語](lab_12/README.ja.md) | `lab_12/figs/` |
+| `lab_13` | Trend vs. drift: mathematical limits of drift extraction | No external data; fixed-seed synthetic markets | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 
 ## lab_1 Summary
 
@@ -251,6 +252,23 @@ The lab uses five fixed-seed synthetic experiments to examine diversification li
 | Canonical output | `lab_12/figs/` |
 | Role | Educational diversification and tail-risk diagnostics, not a production portfolio system |
 
+## lab_13 Summary
+
+`lab_13` supports the Japanese Qiita article "なぜ、これほど明確なトレンドを予測できないのか？ ―― 金融市場におけるドリフト抽出の数学的限界" (link to be added after publication).
+
+The lab verifies the article's claims with closed-form calculations and fixed-seed Monte Carlo simulations: how often zero-drift paths show a strong trend, why the next-day up probability stays near 51% even when the true drift is known, how many years of data are needed to detect an 8% drift, why minute bars add no drift information, and why even the optimal Kalman filter, which no tested estimator including machine-learning models beats, removes only about 7% of the drift MSE in a market whose drift changes over time.
+
+| Item | Content |
+|---|---|
+| Details | [lab_13/README.md](lab_13/README.md) |
+| Japanese | [lab_13/README.ja.md](lab_13/README.ja.md) |
+| Article | To be added after publication |
+| Article source | `lab_13/article/drift_article_qiita.md` |
+| Scripts | `lab_13/v01_analytic.py` through `lab_13/v12_regime.py`, batch runner `lab_13/run_all.py` |
+| Input data | None; synthetic markets generated inside each script |
+| Canonical output | `lab_13/results/` |
+| Role | Educational verification of drift-estimation limits, not a production strategy |
+
 ## Usage
 
 Start with the README for the lab you want to inspect.
@@ -268,6 +286,7 @@ sed -n '1,220p' lab_9/README.md
 sed -n '1,220p' lab_10/README.md
 sed -n '1,220p' lab_11/README.md
 sed -n '1,220p' lab_12/README.md
+sed -n '1,220p' lab_13/README.md
 ```
 
 Use the Japanese files when working directly with the Japanese Qiita article text.
@@ -285,6 +304,7 @@ sed -n '1,220p' lab_9/README.ja.md
 sed -n '1,220p' lab_10/article_materials_btc_only/README.ja.md
 sed -n '1,220p' lab_11/README.ja.md
 sed -n '1,220p' lab_12/README.ja.md
+sed -n '1,220p' lab_13/README.ja.md
 ```
 
 For regeneration, use the commands documented in each lab README.
@@ -381,6 +401,14 @@ python3 lab_12/exp5_fat_tail_strategies.py
 
 The scripts write the article figures directly to `lab_12/figs/`.
 
+For `lab_13`, no external market data is required. Run all twelve verification scripts from the repository root.
+
+```bash
+python3 lab_13/run_all.py
+```
+
+The runner writes figures, CSVs, and per-script logs directly to `lab_13/results/`.
+
 When a script exposes `--output-dir` or `--outdir`, write to a temporary output directory instead of overwriting canonical outputs.
 
 ## Maintenance Policy
@@ -390,5 +418,5 @@ When a script exposes `--output-dir` or `--outdir`, write to a temporary output 
 - Keep the root README focused on the index and lab list.
 - Put experiment details, reproduction commands, current results, and caveats in each lab README.
 - Store regenerable outputs in a dedicated output path inside each lab.
-- Add new articles or experiments as `lab_13`, `lab_14`, and so on.
+- Add new articles or experiments as `lab_14`, `lab_15`, and so on.
 - Cite article numbers from canonical output CSV, JSON, or Markdown files, not from hand-written summaries alone.
