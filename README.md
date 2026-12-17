@@ -254,7 +254,7 @@ The lab uses five fixed-seed synthetic experiments to examine diversification li
 
 ## lab_13 Summary
 
-`lab_13` supports the Japanese Qiita article "なぜ、これほど明確なトレンドを予測できないのか？ ―― 金融市場におけるドリフト抽出の数学的限界" (link to be added after publication).
+`lab_13` supports the Japanese Qiita article "[なぜ、これほど明確なトレンドを予測できないのか？ ―― 金融市場におけるドリフト抽出の数学的限界](https://qiita.com/tikeda123/items/b39fbb2043abeac68f08)".
 
 The lab verifies the article's claims with closed-form calculations and fixed-seed Monte Carlo simulations: how often zero-drift paths show a strong trend, why the next-day up probability stays near 51% even when the true drift is known, how many years of data are needed to detect an 8% drift, why minute bars add no drift information, and why even the optimal Kalman filter, which no tested estimator including machine-learning models beats, removes only about 7% of the drift MSE in a market whose drift changes over time.
 
@@ -262,7 +262,7 @@ The lab verifies the article's claims with closed-form calculations and fixed-se
 |---|---|
 | Details | [lab_13/README.md](lab_13/README.md) |
 | Japanese | [lab_13/README.ja.md](lab_13/README.ja.md) |
-| Article | To be added after publication |
+| Article | [なぜ、これほど明確なトレンドを予測できないのか？ ―― 金融市場におけるドリフト抽出の数学的限界](https://qiita.com/tikeda123/items/b39fbb2043abeac68f08) |
 | Article source | `lab_13/article/drift_article_qiita.md` |
 | Scripts | `lab_13/v01_analytic.py` through `lab_13/v12_regime.py`, batch runner `lab_13/run_all.py` |
 | Input data | None; synthetic markets generated inside each script |

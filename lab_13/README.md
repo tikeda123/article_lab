@@ -2,9 +2,9 @@
 
 日本語: [README.ja.md](README.ja.md)
 
-This lab supports the Japanese Qiita article "なぜ、これほど明確なトレンドを予測できないのか？ ―― 金融市場におけるドリフト抽出の数学的限界" (link to be added after publication).
+This lab supports the Japanese Qiita article "[なぜ、これほど明確なトレンドを予測できないのか？ ―― 金融市場におけるドリフト抽出の数学的限界](https://qiita.com/tikeda123/items/b39fbb2043abeac68f08)".
 
-The article argues that a visible chart trend is mostly noise, that the predictive drift behind it is tiny relative to daily noise, and that there is a hard upper bound on how much of a time-varying drift can be recovered from past returns. This lab breaks those claims into checkable items and verifies each one with closed-form calculations and Monte Carlo simulations. The code was rebuilt independently from the article text, separately from the generator code the article itself refers to. The lab also adds intuition-building experiments for readers.
+The article argues that a visible chart trend is mostly noise, that the predictive drift behind it is tiny relative to daily noise, and that there is a hard upper bound on how much of a time-varying drift can be recovered from past returns. This lab breaks those claims into checkable items and verifies each one with closed-form calculations and Monte Carlo simulations. The code was rebuilt independently from the article text alone. The lab also adds intuition-building experiments for readers.
 
 This is an educational quant-article experiment. It is not investment advice, not a live trading signal, and not a production estimation system.
 
@@ -12,7 +12,7 @@ This is an educational quant-article experiment. It is not investment advice, no
 
 | Type | Path |
 |---|---|
-| Article source | `article/drift_article_qiita.md` (article figures in `article/results/`) |
+| Article source | `article/drift_article_qiita.md` (copy of the published Qiita version; its figures are hosted on Qiita) |
 | Shared settings | `common.py` (μ=8%, σ=18%, 252 trading days, 98,280 one-minute bars per year, plot style) |
 | Drifting-market model | `kalman_model.py` (OU drift, Kalman filter, EMA, steady-state solution, λ formula) |
 | Verification and experiment scripts | `v01_analytic.py` through `v12_regime.py` |
