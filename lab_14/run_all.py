@@ -14,12 +14,13 @@ from common import has_data
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
-NEEDS_DATA = {"v01_simulate", "v02_usdjpy_equity", "v06_luck", "v07_checks"}
+NEEDS_DATA = {"v01_simulate", "v02_usdjpy_equity", "v06_luck", "v07_checks", "v09_one_combination"}
 
 failed, data = [], has_data()
 if not data:
-    print("価格データがないため、v01・v02・v06・v07 を飛ばします（置き方は lab_14/data/README.md）。")
-for s in sorted(HERE.glob("v[0-9][0-9]_*.py")):
+    print("価格データがないため、v01・v02・v06・v07・v09 を飛ばします（置き方は lab_14/data/README.md）。")
+# 記事の数字の照合（v08）は、ほかの結果がそろった最後に実行する
+for s in sorted(HERE.glob("v[0-9][0-9]_*.py"), key=lambda p: (p.stem == "v08_article_numbers", p.name)):
     if not data and s.stem in NEEDS_DATA:
         continue
     t0 = time.time()

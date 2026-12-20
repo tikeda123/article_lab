@@ -282,7 +282,7 @@ The lab simulates 13 well-known methods, including the golden cross, MACD, and R
 | Japanese | [lab_14/README.ja.md](lab_14/README.ja.md) |
 | Article manuscript | `lab_14/article/fx_technical_article_qiita.md` |
 | Article outline | `lab_14/article/article_outline.ja.md` |
-| Scripts | `lab_14/v01_simulate.py` through `lab_14/v08_article_numbers.py`, batch runner `lab_14/run_all.py` |
+| Scripts | `lab_14/v01_simulate.py` through `lab_14/v09_one_combination.py`, batch runner `lab_14/run_all.py` |
 | Input data | 60-minute bars for four markets; not included because redistribution rights are unconfirmed (`lab_14/data/README.md`) |
 | Canonical output | `lab_14/results/` |
 | Role | Educational test of well-known methods, not a trading strategy |
@@ -429,7 +429,7 @@ python3 lab_13/run_all.py
 
 The runner writes figures, CSVs, and per-script logs directly to `lab_13/results/`.
 
-For `lab_14`, place the 60-minute bars of the four markets in `lab_14/data/`, then run all eight scripts. Without the price files, the runner executes only the scripts that work from the canonical CSVs.
+For `lab_14`, place the 60-minute bars of the four markets in `lab_14/data/`, then run all nine scripts. Without the price files, the runner executes only the scripts that work from the canonical CSVs.
 
 ```bash
 python3 lab_14/run_all.py

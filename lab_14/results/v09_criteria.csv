@@ -1,0 +1,5 @@
+criterion,passed
+A 平均がプラスで t が2以上,False
+B 前半と後半の両方でプラス,False
+C 偶然の時刻の上位5%,False
+D ほかの3市場のうち2つ以上でプラス（1つ）,False

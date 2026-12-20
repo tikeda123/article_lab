@@ -94,8 +94,22 @@ items += [
     (7, "コイン投げの上位2.5%に入った数", 6, (coin["coin_percentile"] > 97.5).sum(), 0),
     (7, "ボリンジャー逆張り日足の4市場平均（年率%）", 0.2, win.loc[BB, "annual"], 0.05),
 ]
+combo = pd.read_csv(OUT / "v09_by_market.csv", index_col="pair")
+part = pd.read_csv(OUT / "v09_parts.csv").groupby("rule")["annual"].mean()
+setting = pd.read_csv(OUT / "v09_settings.csv").pivot_table(index=["timeframe", "ma", "stop_atr", "reward"], columns="pair", values="annual")
+passed = pd.read_csv(OUT / "v09_criteria.csv")["passed"]
+for label, col, values, tol in (("100万円の結果", "final", (101, 111, 87, 57), 0.5), ("年率%", "annual", (0.2, 0.8, -0.7, -3.4), 0.05), ("t", "t", (0.2, 0.6, -0.4, -2.0), 0.05)):
+    items += [("組み合わせ", f"{label} {p}", x, combo.loc[p, col], tol) for p, x in zip(pairs, values)]
+items += [
+    ("組み合わせ", "ドル円の売買回数", 508, combo.loc["USDJPY", "trades"], 0), ("組み合わせ", "勝率%", 34.4, combo.loc["USDJPY", "win_rate"], 0.05),
+    ("組み合わせ", "必要な勝率%", 34.3, combo.loc["USDJPY", "breakeven"], 0.05), ("組み合わせ", "ドルを買って持つだけ", 208, combo.loc["USDJPY", "hold_final"], 0.5),
+    ("組み合わせ", "偶然の時刻と比べた順位（上位%）", 29, 100 - combo.loc["USDJPY", "timing_percentile"], 0.5), ("組み合わせ", "合格した基準の数", 0, passed.sum(), 0),
+    ("組み合わせ", "MACDだけ 4市場平均%", -1.7, part["MACDだけ"], 0.05), ("組み合わせ", "MACD＋200日線 4市場平均%", -0.8, part["MACD＋200日線"], 0.05),
+    ("組み合わせ", "3つ全部 4市場平均%", -0.7, part["3つ全部（決めた規則）"], 0.05), ("組み合わせ", "試した設定の数", 36, len(setting), 0),
+    ("組み合わせ", "4市場すべてでプラスの設定", 0, (setting > 0).all(axis=1).sum(), 0),
+]
 print("記事の数字と正本CSVの照合")
-ok = [check(f"第{c}章 {label}", want, float(got), tol) for c, label, want, got, tol in items]
+ok = [check(f"第{c}章 {label}" if isinstance(c, int) else f"{c} {label}", want, float(got), tol) for c, label, want, got, tol in items]
 pd.DataFrame([{"chapter": c, "item": label, "article": want, "computed": round(float(got), 4), "ok": k} for (c, label, want, got, _), k in zip(items, ok)]).to_csv(OUT / "v08_article_numbers.csv", index=False)
 print(f"\n{sum(ok)} / {len(ok)} 項目が一致")
 sys.exit(0 if all(ok) else 1)

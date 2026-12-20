@@ -17,7 +17,7 @@ This is an educational experiment. It is not investment advice and not a trading
 | Shared settings | `common.py` (markets, costs, policy rates, data loader, plot style) |
 | Methods | `methods.py` (13 methods, fixed textbook settings) |
 | Trading engine | `engine.py` (bar building, fills, P&L, statistics) |
-| Scripts | `v01_simulate.py` through `v08_article_numbers.py` |
+| Scripts | `v01_simulate.py` through `v09_one_combination.py` |
 | Batch runner | `run_all.py` |
 | Input data location | `data/` (price files not included, see [data/README.md](data/README.md)) |
 | Outputs (figures, CSV, logs) | `results/` |
@@ -37,7 +37,7 @@ python3 -m pip install -r lab_14/requirements.txt
 python3 lab_14/run_all.py
 ```
 
-The full run takes about 20 seconds. Without the price files, the runner executes only the scripts that work from the canonical CSVs (v03 to v05 and v08). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
+The full run takes about 30 seconds. Without the price files, the runner executes only the scripts that work from the canonical CSVs (v03 to v05 and v08). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
 
 ## Trading Rules
 
@@ -76,7 +76,8 @@ Costs and swaps are assumptions and differ from any actual broker.
 | `v05_why_lose.py` | Why do they lose? | Gap to the break-even win rate; cost by timeframe | Partly |
 | `v06_luck.py` | Can the results be told apart from luck? | 2,000 coin-flip versions; a test that accounts for many trials | Yes |
 | `v07_checks.py` | Is the calculation right? | Independent recalculation, look-ahead test, cost identity | Yes |
-| `v08_article_numbers.py` | Are the article's numbers right? | Compares 112 article figures with the canonical CSVs | No |
+| `v08_article_numbers.py` | Are the article's numbers right? | Compares 135 article figures with the canonical CSVs | No |
+| `v09_one_combination.py` | Does one representative combination work? | Rule and criteria fixed in advance, run on USDJPY, checked in the other three markets | Yes |
 
 ## Key Results
 
@@ -119,17 +120,50 @@ The ten best combinations of the first half fell from +3.8% to −0.6% a year.
 
 Against 2,000 versions whose direction was set by coin flips, the average rank was the 50th percentile, so the results cannot be told apart from luck.
 
+### One representative combination, fixed in advance, on USDJPY (v09)
+
+This asks whether a combination works where single signals do not. The rule and the pass criteria were fixed before any result was computed.
+
+| Item | Rule |
+|---|---|
+| Direction | Long only when the daily close is above its 200-day average, short only when below |
+| Trigger | 4-hour MACD (12/26/9) crosses its signal in that direction |
+| Filter | No buying when 4-hour RSI (14) is 70 or more, no selling when it is 30 or less |
+| Exit | Stop at 2×ATR (14), target at 4×ATR (reward 2 for risk 1) |
+
+**¥1,000,000 in USDJPY became ¥1,010,000 after about 15 years.** Over 508 trades the win rate was 34.4%, against a break-even rate of 34.3%.
+
+![](results/v09_one_combination.png)
+
+| Same rule | USDJPY | EURUSD | EURJPY | AUDUSD |
+|---|---:|---:|---:|---:|
+| Trades | 508 | 565 | 555 | 592 |
+| Annual return after costs | +0.2% | +0.8% | −0.7% | −3.4% |
+| t-value | 0.2 | 0.6 | −0.4 | −2.0 |
+| To 2017 / from 2018 | −0.5% / +0.8% | −0.3% / +1.7% | −1.5% / 0.0% | −2.9% / −3.8% |
+| Result of ¥1,000,000 (¥10,000) | 101 | 111 | 87 | 57 |
+
+| Criterion fixed in advance | Result |
+|---|---|
+| Positive mean in USDJPY with t of at least 2 | Fail (t 0.2) |
+| Positive in both halves | Fail (first half negative) |
+| Top 5% of 2,000 versions with random entry times | Fail (top 29%) |
+| Positive in at least two of the other three markets | Fail (one) |
+
+None of 36 alternative settings was positive in all four markets. In USDJPY 16 were positive, at best +1.9% a year (t 1.1).
+
 ## Caveats
 
 1. **The 156 combinations are not 156 independent experiments.** Methods and markets move together.
 2. **In AUDUSD alone, first-half and second-half ranks are similar (rank correlation +0.68).** The other three are +0.01 to +0.06, so "past results are useless" would be too strong for every market.
 3. **On hourly USDJPY, five trend-type methods rank in the top 2.5% of coin flips.** The best, Bollinger trend, turned 1,000,000 into 1,580,000 yen (t 1.93), but after allowing for 39 trials, luck alone does this 42% of the time.
 4. **The comparison with holding dollars (¥1,850,000) reflects a period of yen weakness.**
-5. **A small edge of about 1% a year cannot be ruled out.** Other settings, stop-loss or take-profit rules, and human discretion were not tested.
+5. **A small edge of about 1% a year cannot be ruled out.** The 156 combinations do not cover other settings, stop-loss or take-profit rules, or human discretion.
 6. **t-values are computed in two ways.** `v01_summary.csv` uses daily returns (Newey-West) and `v06_family_test.csv` uses weekly returns. The Bollinger trend result above is 1.93 daily and 1.98 weekly. "None had t > 1.96" refers to the daily values.
+7. **v09 tests only one combination.** MACD methods were already known to do relatively well in USDJPY, so the other three markets carry more weight. The mean per trade was +0.004R (R is the stop distance), with a 95% range of −0.12R to +0.13R. A smaller edge would go undetected.
 
 ## Next Steps
 
 1. Test a longer history from the 1970s with public data, such as daily rates published by central banks.
-2. Add stop-loss and take-profit rules, and market-regime filters.
+2. Add market-regime filters.
 3. Study non-standard settings with separate selection and verification periods.
