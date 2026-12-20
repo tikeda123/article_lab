@@ -278,7 +278,7 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 
 ## lab_14 概要
 
-`lab_14` は、記事「有名なテクニカル手法は、費用込みでほとんど利益が出ない」（執筆中）に対応するラボである。
+`lab_14` は、記事「有名なテクニカル手法は、費用込みでほとんど利益が出ない」（公開準備中）に対応するラボである。
 
 ゴールデンクロス、MACD、RSIなど13の有名な手法を、標準設定のまま、FX 4市場の1時間足・4時間足・日足で16年分シミュレーションする。費用込みで156通り中123通りの資金が減り、4市場すべてで増えた組み合わせはなかった。
 
@@ -286,6 +286,7 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 |---|---|
 | 詳細説明 | [lab_14/README.ja.md](lab_14/README.ja.md) |
 | 英語版 | [lab_14/README.md](lab_14/README.md) |
+| 記事原稿 | `lab_14/article/fx_technical_article_qiita.md` |
 | 記事の骨子 | `lab_14/article/article_outline.ja.md` |
 | 実験コード | `lab_14/v01_simulate.py` から `lab_14/v08_article_numbers.py`。一括実行は `lab_14/run_all.py` |
 | 入力データ | 4市場の60分足。再配布権を確認できていないため含まない（`lab_14/data/README.md`） |

@@ -2,7 +2,7 @@
 
 日本語: [README.ja.md](README.ja.md)
 
-This lab supports a Japanese article in preparation, "有名なテクニカル手法は、費用込みでほとんど利益が出ない" (Famous technical methods leave almost no profit after costs). The outline is in [article/article_outline.ja.md](article/article_outline.ja.md).
+This lab supports a Japanese article in preparation, "有名なテクニカル手法は、費用込みでほとんど利益が出ない" (Famous technical methods leave almost no profit after costs). The manuscript is in [article/fx_technical_article_qiita.md](article/fx_technical_article_qiita.md).
 
 Thirteen well-known methods, including the golden cross, MACD, and RSI, are traded mechanically at their textbook settings on hourly, 4-hour, and daily bars in four FX markets (USDJPY, EURUSD, EURJPY, AUDUSD). The lab asks whether any profit is left after spread and swap costs.
 
@@ -12,6 +12,7 @@ This is an educational experiment. It is not investment advice and not a trading
 
 | Type | Path |
 |---|---|
+| Article manuscript | `article/fx_technical_article_qiita.md` |
 | Article outline | `article/article_outline.ja.md` |
 | Shared settings | `common.py` (markets, costs, policy rates, data loader, plot style) |
 | Methods | `methods.py` (13 methods, fixed textbook settings) |
@@ -75,7 +76,7 @@ Costs and swaps are assumptions and differ from any actual broker.
 | `v05_why_lose.py` | Why do they lose? | Gap to the break-even win rate; cost by timeframe | Partly |
 | `v06_luck.py` | Can the results be told apart from luck? | 2,000 coin-flip versions; a test that accounts for many trials | Yes |
 | `v07_checks.py` | Is the calculation right? | Independent recalculation, look-ahead test, cost identity | Yes |
-| `v08_article_numbers.py` | Are the article's numbers right? | Compares 65 outline figures with the canonical CSVs | No |
+| `v08_article_numbers.py` | Are the article's numbers right? | Compares 112 article figures with the canonical CSVs | No |
 
 ## Key Results
 
@@ -91,6 +92,7 @@ Costs and swaps are assumptions and differ from any actual broker.
 - **None of the 39 method-and-timeframe pairs grew in all four markets.**
 - None had a significant gain (t > 1.96); 24 had a significant loss.
 - With equal money in the four markets, 3 of 39 were positive, at most +0.27% a year.
+- **Before spread and swap, the average was +0.01% a year, essentially zero** (76 combinations positive). It falls to −0.78% after swap and −1.41% after spread.
 
 ### Do past winners keep winning? (v04)
 
@@ -109,11 +111,11 @@ The ten best combinations of the first half fell from +3.8% to −0.6% a year.
 | MACD | 33% | 35% |
 | RSI | 58% | 70% |
 
-| Timeframe | Trades a year | Before spread | 0.6 pips | 2.1 pips |
-|---|---:|---:|---:|---:|
-| 1 hour | 253 | −0.6% | −2.1% | −5.7% |
-| 4 hours | 64 | −0.8% | −1.2% | −2.1% |
-| 1 day | 11 | −0.9% | −1.0% | −1.2% |
+| Timeframe | Trades a year | Before spread and swap | After swap | 0.6 pips | 2.1 pips |
+|---|---:|---:|---:|---:|---:|
+| 1 hour | 253 | +0.2% | −0.6% | −2.1% | −5.7% |
+| 4 hours | 64 | 0.0% | −0.8% | −1.2% | −2.1% |
+| 1 day | 11 | −0.2% | −0.9% | −1.0% | −1.2% |
 
 Against 2,000 versions whose direction was set by coin flips, the average rank was the 50th percentile, so the results cannot be told apart from luck.
 
@@ -121,10 +123,10 @@ Against 2,000 versions whose direction was set by coin flips, the average rank w
 
 1. **The 156 combinations are not 156 independent experiments.** Methods and markets move together.
 2. **In AUDUSD alone, first-half and second-half ranks are similar (rank correlation +0.68).** The other three are +0.01 to +0.06, so "past results are useless" would be too strong for every market.
-3. **On hourly USDJPY, five trend-type methods rank in the top 2.5% of coin flips.** The best, Bollinger trend, turned 1,000,000 into 1,580,000 yen (t 1.98), but after allowing for 39 trials, luck alone does this 42% of the time.
+3. **On hourly USDJPY, five trend-type methods rank in the top 2.5% of coin flips.** The best, Bollinger trend, turned 1,000,000 into 1,580,000 yen (t 1.93), but after allowing for 39 trials, luck alone does this 42% of the time.
 4. **The comparison with holding dollars (¥1,850,000) reflects a period of yen weakness.**
 5. **A small edge of about 1% a year cannot be ruled out.** Other settings, stop-loss or take-profit rules, and human discretion were not tested.
-6. **"Before spread" figures still include the swap burden.**
+6. **t-values are computed in two ways.** `v01_summary.csv` uses daily returns (Newey-West) and `v06_family_test.csv` uses weekly returns. The Bollinger trend result above is 1.93 daily and 1.98 weekly. "None had t > 1.96" refers to the daily values.
 
 ## Next Steps
 

@@ -23,7 +23,7 @@ for name, pos in w.items():
     rows.append({
         "method": name, "trades": r["trades"] if r else 1, "win_rate": r["win_rate"] if r else np.nan,
         "annual": daily.mean() * 26000, "max_drawdown": (eq / np.maximum.accumulate(np.maximum(eq, 100)) - 1).min() * 100,
-        "final": eq.iloc[-1],
+        "peak": eq.max(), "peak_date": eq.idxmax().date(), "final": eq.iloc[-1],
     })
 t = pd.DataFrame(rows)
 t.to_csv(OUT / "v02_usdjpy_daily.csv", index=False, float_format="%.4f")

@@ -29,11 +29,12 @@ def to_hourly(m: Market, position: np.ndarray, trade_at: np.ndarray) -> np.ndarr
     return last.reindex(range(len(m))).ffill().fillna(0).values
 
 
-def hourly_pnl(m: Market, w: np.ndarray, with_cost: bool = True) -> np.ndarray:
-    """始値から次の始値までの損益（比率、借入なし）。スワップは常に含む。"""
+def hourly_pnl(m: Market, w: np.ndarray, with_cost: bool = True, with_swap: bool = True) -> np.ndarray:
+    """始値から次の始値までの損益（比率、借入なし）。"""
     next_open = np.r_[m.open[1:], m.close[-1]]
     pnl = w * (next_open / m.open - 1)
-    pnl = pnl + np.where(w > 0, m.swap_long, np.where(w < 0, m.swap_short, 0))
+    if with_swap:
+        pnl = pnl + np.where(w > 0, m.swap_long, np.where(w < 0, m.swap_short, 0))
     if with_cost:
         pnl = pnl - np.abs(np.diff(w, prepend=0)) * m.half_cost / m.open
     return pnl
@@ -84,6 +85,7 @@ def summarize(m: Market, w: np.ndarray) -> dict:
         "annual_2010_2017": annual(first),
         "annual_2018_2026": annual(second),
         "annual_before_spread": annual(to_daily(m, hourly_pnl(m, w, with_cost=False))),
+        "annual_before_all": annual(to_daily(m, hourly_pnl(m, w, with_cost=False, with_swap=False))),
         "t": t_stat(daily.values),
         "max_drawdown": (equity / np.maximum.accumulate(equity) - 1).min() * 100,
         "final": equity[-1] * 100,
