@@ -272,7 +272,7 @@ The lab verifies the article's claims with closed-form calculations and fixed-se
 
 ## lab_14 Summary
 
-`lab_14` supports a Japanese article in preparation on famous technical trading methods in FX.
+`lab_14` supports the Japanese Qiita article "[有名なテクニカル手法は、費用込みでほとんど利益が出ない ―― FX 4市場・156通りを16年分シミュレーションした結果](https://qiita.com/tikeda123/items/878ae3ff9d30dc46a94a)", on famous technical trading methods in FX.
 
 The lab simulates 13 well-known methods, including the golden cross, MACD, and RSI, at their textbook settings on hourly, 4-hour, and daily bars in four FX markets over 16 years. After costs, capital shrank in 123 of 156 combinations, and no method-and-timeframe pair grew in all four markets.
 
@@ -280,6 +280,7 @@ The lab simulates 13 well-known methods, including the golden cross, MACD, and R
 |---|---|
 | Details | [lab_14/README.md](lab_14/README.md) |
 | Japanese | [lab_14/README.ja.md](lab_14/README.ja.md) |
+| Article | [有名なテクニカル手法は、費用込みでほとんど利益が出ない ―― FX 4市場・156通りを16年分シミュレーションした結果](https://qiita.com/tikeda123/items/878ae3ff9d30dc46a94a) |
 | Article manuscript | `lab_14/article/fx_technical_article_qiita.md` |
 | Article outline | `lab_14/article/article_outline.ja.md` |
 | Scripts | `lab_14/v01_simulate.py` through `lab_14/v11_diagrams.py`, batch runner `lab_14/run_all.py` |

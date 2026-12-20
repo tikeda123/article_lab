@@ -2,7 +2,7 @@
 
 日本語: [README.ja.md](README.ja.md)
 
-This lab supports a Japanese article in preparation, "有名なテクニカル手法は、費用込みでほとんど利益が出ない" (Famous technical methods leave almost no profit after costs). The manuscript is in [article/fx_technical_article_qiita.md](article/fx_technical_article_qiita.md).
+This lab supports the Japanese Qiita article "[有名なテクニカル手法は、費用込みでほとんど利益が出ない ―― FX 4市場・156通りを16年分シミュレーションした結果](https://qiita.com/tikeda123/items/878ae3ff9d30dc46a94a)" (Famous technical methods leave almost no profit after costs). The manuscript is in [article/fx_technical_article_qiita.md](article/fx_technical_article_qiita.md).
 
 Thirteen well-known methods, including the golden cross, MACD, and RSI, are traded mechanically at their textbook settings on hourly, 4-hour, and daily bars in four FX markets (USDJPY, EURUSD, EURJPY, AUDUSD). The lab asks whether any profit is left after spread and swap costs.
 

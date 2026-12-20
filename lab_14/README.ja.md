@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-このラボは、記事「有名なテクニカル手法は、費用込みでほとんど利益が出ない」（公開準備中）に対応する検証パッケージである。原稿は [article/fx_technical_article_qiita.md](article/fx_technical_article_qiita.md) にある。
+このラボは、Qiita記事「[有名なテクニカル手法は、費用込みでほとんど利益が出ない ―― FX 4市場・156通りを16年分シミュレーションした結果](https://qiita.com/tikeda123/items/878ae3ff9d30dc46a94a)」に対応する検証パッケージである。原稿は [article/fx_technical_article_qiita.md](article/fx_technical_article_qiita.md) にある。
 
 ゴールデンクロス、MACD、RSIなど13の有名な手法を、教科書の標準設定のまま、FX 4市場（USDJPY、EURUSD、EURJPY、AUDUSD）の1時間足・4時間足・日足で機械的に売買する。スプレッドとスワップを引いた後に、利益が残るかを確かめる。
 
