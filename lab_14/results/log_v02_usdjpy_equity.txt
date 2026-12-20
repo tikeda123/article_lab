@@ -1,0 +1,7 @@
+USDJPY 日足、100万円、借入なし、費用・スワップ込み
+         method  trades  win_rate  annual  max_drawdown  final
+ゴールデンクロス 50/200      24      25.0    -0.3         -36.2   88.7
+   MACD 12/26/9     352      31.0    -2.1         -41.2   65.9
+      RSI 30/70      34      61.8    -1.5         -46.7   73.4
+     ドルを買って持つだけ       1       NaN     4.3         -21.3  185.4
+  -> results/v02_usdjpy_equity.png

@@ -1,0 +1,28 @@
+前半の成績で分けた、後半の成績（年率 %）
+  group  count  second_half_positive  share  first_half_annual  second_half_annual
+  前半プラス     51                    15   29.4                1.6                -1.0
+ 前半マイナス    105                    32   30.5               -2.6                -1.9
+前半の上位10     10                     3   30.0                3.8                -0.6
+
+前半と後半の順位の相関：0.24（全体）
+市場ごと：前半プラスの数、後半もプラスの数、順位の相関
+        won  kept  rank_corr
+pair                        
+USDJPY   16     7       0.06
+EURUSD    8     0       0.01
+EURJPY   18     4       0.02
+AUDUSD    9     4       0.68
+
+前半の上位10
+          method timeframe   pair  annual_2010_2017  annual_2018_2026
+ストキャスティクス 14/3/3        4h AUDUSD               5.2               3.5
+ ゴールデンクロス 50/200        1h EURJPY               5.1              -2.0
+ パラボリック 0.02/0.2        4h EURJPY               4.9               1.3
+  ゴールデンクロス 25/75        1d EURJPY               3.7              -4.3
+    MACD 12/26/9        1h EURJPY               3.5              -0.1
+   ブレイクアウト 20/10        4h EURJPY               3.4              -0.3
+ストキャスティクス 14/3/3        1d USDJPY               3.4              -2.2
+  ゴールデンクロス 25/75        1d USDJPY               3.0               2.0
+     200本平均＋MACD        1h EURJPY               2.7              -1.6
+  ゴールデンクロス 25/75        1d EURUSD               2.6              -2.8
+  -> results/v04_persistence.png

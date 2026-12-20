@@ -1,0 +1,133 @@
+# lab_14: Simulating Famous Technical Methods in FX — 4 Markets, 156 Combinations, 16 Years
+
+日本語: [README.ja.md](README.ja.md)
+
+This lab supports a Japanese article in preparation, "有名なテクニカル手法は、費用込みでほとんど利益が出ない" (Famous technical methods leave almost no profit after costs). The outline is in [article/article_outline.ja.md](article/article_outline.ja.md).
+
+Thirteen well-known methods, including the golden cross, MACD, and RSI, are traded mechanically at their textbook settings on hourly, 4-hour, and daily bars in four FX markets (USDJPY, EURUSD, EURJPY, AUDUSD). The lab asks whether any profit is left after spread and swap costs.
+
+This is an educational experiment. It is not investment advice and not a trading signal.
+
+## Layout
+
+| Type | Path |
+|---|---|
+| Article outline | `article/article_outline.ja.md` |
+| Shared settings | `common.py` (markets, costs, policy rates, data loader, plot style) |
+| Methods | `methods.py` (13 methods, fixed textbook settings) |
+| Trading engine | `engine.py` (bar building, fills, P&L, statistics) |
+| Scripts | `v01_simulate.py` through `v08_article_numbers.py` |
+| Batch runner | `run_all.py` |
+| Input data location | `data/` (price files not included, see [data/README.md](data/README.md)) |
+| Outputs (figures, CSV, logs) | `results/` |
+
+## Data Dependencies
+
+The lab uses MT4-style hourly bars in UTC, from March/April 2010 to April 2026, about 100,000 bars per market. **The price files are not in this repository, because redistribution rights have not been confirmed.** See [data/README.md](data/README.md) for the format, and `results/v01_data_audit.csv` for the SHA-256 of the files used.
+
+Interest rates are the policy rates published by the Federal Reserve and the Bank of Japan, written in `common.py`.
+
+## Reproduce
+
+From the repository root:
+
+```bash
+python3 -m pip install -r lab_14/requirements.txt
+python3 lab_14/run_all.py
+```
+
+The full run takes about 20 seconds. Without the price files, the runner executes only the scripts that work from the canonical CSVs (v03 to v05 and v08). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
+
+## Trading Rules
+
+| Item | Rule |
+|---|---|
+| Decision and fill | Decide on the bar close, trade at the next bar open, no leverage |
+| Clock | 17:00 New York is hour 0. No trades in hours 0 and 1, when spreads widen sharply; orders wait until hour 2 |
+| Cost | Fixed 0.6 pips round trip (spread and slippage); 2.1 pips as the wide case |
+| Swap | USDJPY: policy-rate gap minus 1% a year. Other markets: a 1% a year burden on both sides |
+| Period split | First half to 2017, second half from 2018 |
+
+Costs and swaps are assumptions and differ from any actual broker.
+
+| Method | Buy condition (sell is the mirror image) |
+|---|---|
+| Golden cross 50/200, 25/75, short cross 5/20 | Short average above long average; always in the market |
+| MACD 12/26/9 | MACD above signal; always in the market |
+| RSI 30/70 (14) | Buy below 30; hold until the opposite signal |
+| Stochastics 14/3/3 | Buy when %K crosses above %D below 20; hold until the opposite signal |
+| Bollinger reversal 20/2σ | Buy at or below −2σ; exit at the middle band |
+| Bollinger trend 20/2σ | Buy at or above +2σ; exit at the middle band |
+| Ichimoku 9/26/52 | Long only while all three bullish conditions hold |
+| Breakout 20/10 | Buy above the 20-bar high; exit below the 10-bar low |
+| Parabolic SAR 0.02/0.2 | Standard rule; always in the market |
+| DMI/ADX 14 | Long while ADX is at least 25 and +DI is above −DI |
+| 200-bar average + MACD | Long only while both are bullish |
+
+## Experiments
+
+| Script | Question | Method | Needs prices |
+|---|---|---|---|
+| `v01_simulate.py` | How did the 156 combinations perform? | Simulates trades after costs and writes the canonical summary | Yes |
+| `v02_usdjpy_equity.py` | What happened to ¥1,000,000 in USDJPY? | Three daily methods versus simply holding dollars | Yes |
+| `v03_markets.py` | Does anything work in all four markets? | Table of final values | No |
+| `v04_persistence.py` | Do past winners keep winning? | First half versus second half | No |
+| `v05_why_lose.py` | Why do they lose? | Gap to the break-even win rate; cost by timeframe | Partly |
+| `v06_luck.py` | Can the results be told apart from luck? | 2,000 coin-flip versions; a test that accounts for many trials | Yes |
+| `v07_checks.py` | Is the calculation right? | Independent recalculation, look-ahead test, cost identity | Yes |
+| `v08_article_numbers.py` | Are the article's numbers right? | Compares 65 outline figures with the canonical CSVs | No |
+
+## Key Results
+
+**Capital shrank in 123 of 156 combinations (79%). The median result of ¥1,000,000 was ¥780,000.**
+
+![](results/v03_markets.png)
+
+| 39 combinations each | USDJPY | EURUSD | EURJPY | AUDUSD |
+|---|---:|---:|---:|---:|
+| Combinations that grew | 15 | 3 | 10 | 5 |
+| Median of ¥1,000,000 (¥10,000) | 92 | 74 | 81 | 63 |
+
+- **None of the 39 method-and-timeframe pairs grew in all four markets.**
+- None had a significant gain (t > 1.96); 24 had a significant loss.
+- With equal money in the four markets, 3 of 39 were positive, at most +0.27% a year.
+
+### Do past winners keep winning? (v04)
+
+| Result in 2010–2017 | Count | Also positive in 2018–2026 | Share |
+|---|---:|---:|---:|
+| Positive | 51 | 15 | 29% |
+| Negative | 105 | 32 | 30% |
+
+The ten best combinations of the first half fell from +3.8% to −0.6% a year.
+
+### Why they lose (v05, v06)
+
+| Daily bars, four-market average | Actual win rate | Break-even win rate |
+|---|---:|---:|
+| Golden cross 50/200 | 29% | 36% |
+| MACD | 33% | 35% |
+| RSI | 58% | 70% |
+
+| Timeframe | Trades a year | Before spread | 0.6 pips | 2.1 pips |
+|---|---:|---:|---:|---:|
+| 1 hour | 253 | −0.6% | −2.1% | −5.7% |
+| 4 hours | 64 | −0.8% | −1.2% | −2.1% |
+| 1 day | 11 | −0.9% | −1.0% | −1.2% |
+
+Against 2,000 versions whose direction was set by coin flips, the average rank was the 50th percentile, so the results cannot be told apart from luck.
+
+## Caveats
+
+1. **The 156 combinations are not 156 independent experiments.** Methods and markets move together.
+2. **In AUDUSD alone, first-half and second-half ranks are similar (rank correlation +0.68).** The other three are +0.01 to +0.06, so "past results are useless" would be too strong for every market.
+3. **On hourly USDJPY, five trend-type methods rank in the top 2.5% of coin flips.** The best, Bollinger trend, turned 1,000,000 into 1,580,000 yen (t 1.98), but after allowing for 39 trials, luck alone does this 42% of the time.
+4. **The comparison with holding dollars (¥1,850,000) reflects a period of yen weakness.**
+5. **A small edge of about 1% a year cannot be ruled out.** Other settings, stop-loss or take-profit rules, and human discretion were not tested.
+6. **"Before spread" figures still include the swap burden.**
+
+## Next Steps
+
+1. Test a longer history from the 1970s with public data, such as daily rates published by central banks.
+2. Add stop-loss and take-profit rules, and market-regime filters.
+3. Study non-standard settings with separate selection and verification periods.

@@ -1,0 +1,10 @@
+市場ごと（39通りずつ）：資金が増えた数、年率の平均、100万円の中央値
+        grew  mean_annual  median_final
+pair                                   
+USDJPY    15         -0.3          92.0
+EURUSD     3         -1.9          73.8
+EURJPY    10         -0.8          80.7
+AUDUSD     5         -2.6          63.4
+
+4市場すべてで増えた組み合わせ：0 / 39、3市場で増えた：[('ボリンジャー逆張り 20/2σ', '1d')]
+  -> results/v03_markets.png
