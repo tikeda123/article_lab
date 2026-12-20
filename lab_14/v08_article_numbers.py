@@ -83,6 +83,7 @@ for tf, row in {"1h": (253, 0.2, -0.6, -2.1, -5.7), "4h": (64, 0.0, -0.8, -1.2, 
     cols = ("trades_per_year", "annual_before_all", "annual_before_spread", "annual", "annual_wide_spread")
     items += [(6, f"{tf} {c}", x, cost.loc[tf, c], 0.5 if c == "trades_per_year" else 0.05) for c, x in zip(cols, row)]
 items += [
+    (6, "50/200 平均利益%", 7.4, win.loc[GC, "avg_win"], 0.05), (6, "50/200 平均損失%", 3.9, win.loc[GC, "avg_loss"], 0.05),
     (6, "RSI 平均利益%", 3.3, win.loc[RSI, "avg_win"], 0.05), (6, "RSI 平均損失%", 7.7, win.loc[RSI, "avg_loss"], 0.05),
     (7, "AUDUSD 4時間足ストキャスティクスの年率%", 4.3, one(STO, "4h", "AUDUSD", "annual"), 0.05), (7, "同 t", 1.76, one(STO, "4h", "AUDUSD", "t"), 0.005),
     (7, "同 前半の年率%", 5.2, one(STO, "4h", "AUDUSD", "annual_2010_2017"), 0.05), (7, "同 後半の年率%", 3.5, one(STO, "4h", "AUDUSD", "annual_2018_2026"), 0.05),
@@ -108,6 +109,9 @@ items += [
     ("組み合わせ", "3つ全部 4市場平均%", -0.7, part["3つ全部（決めた規則）"], 0.05), ("組み合わせ", "試した設定の数", 36, len(setting), 0),
     ("組み合わせ", "4市場すべてでプラスの設定", 0, (setting > 0).all(axis=1).sum(), 0),
 ]
+for m, gain, loss in ((RSI, 190, 320), (GC, 220, 280)):  # 図解の面積（100回あたりの合計、約）
+    r = win.loc[m]
+    items += [("図解", f"{m} 利益の合計%", gain, r["win_rate"] * r["avg_win"], 5), ("図解", f"{m} 損失の合計%", loss, (100 - r["win_rate"]) * r["avg_loss"], 5)]
 edge = pd.read_csv(OUT / "v10_edge_per_trade.csv", index_col="timeframe")
 overlap = pd.read_csv(OUT / "v10_overlap.csv")["effective"]
 ratio = pd.read_csv(OUT / "v10_reward_ratio.csv")

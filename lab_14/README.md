@@ -17,7 +17,7 @@ This is an educational experiment. It is not investment advice and not a trading
 | Shared settings | `common.py` (markets, costs, policy rates, data loader, plot style) |
 | Methods | `methods.py` (13 methods, fixed textbook settings) |
 | Trading engine | `engine.py` (bar building, fills, P&L, statistics) |
-| Scripts | `v01_simulate.py` through `v10_why.py` |
+| Scripts | `v01_simulate.py` through `v11_diagrams.py` |
 | Batch runner | `run_all.py` |
 | Input data location | `data/` (price files not included, see [data/README.md](data/README.md)) |
 | Outputs (figures, CSV, logs) | `results/` |
@@ -37,7 +37,7 @@ python3 -m pip install -r lab_14/requirements.txt
 python3 lab_14/run_all.py
 ```
 
-The full run takes about 30 seconds. Without the price files, the runner executes only the scripts that work from the canonical CSVs (v03 to v05 and v08). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
+The full run takes about 40 seconds. Without the price files, the runner executes only the scripts that work from the canonical CSVs (v03 to v05, v08 and v11). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
 
 ## Trading Rules
 
@@ -76,9 +76,10 @@ Costs and swaps are assumptions and differ from any actual broker.
 | `v05_why_lose.py` | Why do they lose? | Gap to the break-even win rate; cost by timeframe | Partly |
 | `v06_luck.py` | Can the results be told apart from luck? | 2,000 coin-flip versions; a test that accounts for many trials | Yes |
 | `v07_checks.py` | Is the calculation right? | Independent recalculation, look-ahead test, cost identity | Yes |
-| `v08_article_numbers.py` | Are the article's numbers right? | Compares 176 article figures with the canonical CSVs | No |
+| `v08_article_numbers.py` | Are the article's numbers right? | Compares 182 article figures with the canonical CSVs | No |
 | `v09_one_combination.py` | Does one representative combination work? | Rule and criteria fixed in advance, run on USDJPY, checked in the other three markets | Yes |
 | `v10_why.py` | Why do they lose, and what can be predicted? | Predictive power versus cost, overlap of methods, profit targets, direction versus size | Yes |
+| `v11_diagrams.py` | Explanatory diagrams for the article | Reads the canonical CSVs and renders HTML with Chrome; does nothing if Chrome is missing (set `CHROME_PATH` to point to it) | No |
 
 ## Key Results
 

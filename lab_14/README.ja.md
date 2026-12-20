@@ -17,7 +17,7 @@ English: [README.md](README.md)
 | 共通設定 | `common.py`（市場、費用、政策金利、データの読み込み、描画設定） |
 | 手法 | `methods.py`（13手法。設定は標準値に固定） |
 | 売買の計算 | `engine.py`（足の作成、約定、損益、集計） |
-| 検証スクリプト | `v01_simulate.py` 〜 `v10_why.py` |
+| 検証スクリプト | `v01_simulate.py` 〜 `v11_diagrams.py` |
 | 一括実行 | `run_all.py` |
 | 入力データの置き場所 | `data/`（価格データは含まない。[data/README.md](data/README.md)） |
 | 出力（図・CSV・ログ） | `results/` |
@@ -37,7 +37,7 @@ python3 -m pip install -r lab_14/requirements.txt
 python3 lab_14/run_all.py
 ```
 
-全体で約30秒かかる。価格データがない場合は、正本CSVだけで動くスクリプト（v03〜v05、v08）だけを実行する。図の日本語表示には、Hiragino Sans（macOS）または Noto Sans CJK JP（Linux）を使う。
+全体で約40秒かかる。価格データがない場合は、正本CSVだけで動くスクリプト（v03〜v05、v08、v11）だけを実行する。図の日本語表示には、Hiragino Sans（macOS）または Noto Sans CJK JP（Linux）を使う。
 
 ## 売買のルール
 
@@ -76,9 +76,10 @@ python3 lab_14/run_all.py
 | `v05_why_lose.py` | なぜ負けるのか | 必要な勝率との差、足の長さと費用 | 一部必要 |
 | `v06_luck.py` | 運と区別できるか | コイン投げ2,000通りとの比較、多数を試したことを考えた検定 | 必要 |
 | `v07_checks.py` | 計算は正しいか | 別の書き方での再計算、未来の情報の検査、費用の合計 | 必要 |
-| `v08_article_numbers.py` | 記事の数字は正しいか | 記事の176項目を正本CSVと照合 | 不要 |
+| `v08_article_numbers.py` | 記事の数字は正しいか | 記事の182項目を正本CSVと照合 | 不要 |
 | `v09_one_combination.py` | 代表的な組み合わせ1つなら勝てるか | 規則と基準を先に決め、ドル円で計算し、ほかの3市場で確かめる | 必要 |
 | `v10_why.py` | なぜ勝てないのか、何なら当てられるか | 予測力と費用、手法の重なり、利確の幅、方向と値動きの大きさ | 必要 |
+| `v11_diagrams.py` | 記事の説明図 | 正本CSVの数字を読み、HTMLをChromeで画像にする。Chromeがなければ何もしない（場所は `CHROME_PATH` で指定できる） | 不要 |
 
 ## 主な結果
 
