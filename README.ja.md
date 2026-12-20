@@ -58,6 +58,7 @@ READMEを更新する場合は、英語版と日本語版の実験目的、正�
 | `lab_11` | FX 2年金利差トレンドフィルター | EURUSD / USDJPY 日次価格、USD / EUR / JPY 2年金利、FX Nexus レジーム・コスト文脈 | [README](lab_11/README.md) | [日本語](lab_11/README.ja.md) | `lab_11/outputs/yield_spread_filter/` |
 | `lab_12` | ポートフォリオ分散・共分散・ファットテール | 外部データなし。固定シードの人工実験 | [README](lab_12/README.md) | [日本語](lab_12/README.ja.md) | `lab_12/figs/` |
 | `lab_13` | トレンドとドリフト：ドリフト抽出の数学的限界 | 外部データなし。固定シードの人工市場 | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
+| `lab_14` | 有名なテクニカル13手法のFXシミュレーション（4市場・156通り） | USDJPY / EURUSD / EURJPY / AUDUSD 60分足（価格データは含まない） | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
 
 ## lab_1 概要
 
@@ -275,6 +276,22 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 | 正本出力 | `lab_13/results/` |
 | 位置づけ | ドリフト推定の限界を確かめる教育用の検証。完成した売買戦略ではない |
 
+## lab_14 概要
+
+`lab_14` は、記事「有名なテクニカル手法は、費用込みでほとんど利益が出ない」（執筆中）に対応するラボである。
+
+ゴールデンクロス、MACD、RSIなど13の有名な手法を、標準設定のまま、FX 4市場の1時間足・4時間足・日足で16年分シミュレーションする。費用込みで156通り中123通りの資金が減り、4市場すべてで増えた組み合わせはなかった。
+
+| 項目 | 内容 |
+|---|---|
+| 詳細説明 | [lab_14/README.ja.md](lab_14/README.ja.md) |
+| 英語版 | [lab_14/README.md](lab_14/README.md) |
+| 記事の骨子 | `lab_14/article/article_outline.ja.md` |
+| 実験コード | `lab_14/v01_simulate.py` から `lab_14/v08_article_numbers.py`。一括実行は `lab_14/run_all.py` |
+| 入力データ | 4市場の60分足。再配布権を確認できていないため含まない（`lab_14/data/README.md`） |
+| 正本出力 | `lab_14/results/` |
+| 位置づけ | 有名な手法の教育用の検証。売買戦略の提案ではない |
+
 ## 使い方
 
 英語圏の読者は、各ラボの `README.md` を読む。
@@ -293,6 +310,7 @@ sed -n '1,220p' lab_10/README.md
 sed -n '1,220p' lab_11/README.md
 sed -n '1,220p' lab_12/README.md
 sed -n '1,220p' lab_13/README.md
+sed -n '1,220p' lab_14/README.md
 ```
 
 日本語記事や日本語での作業では、各ラボの `README.ja.md` を読む。
@@ -311,6 +329,7 @@ sed -n '1,220p' lab_10/article_materials_btc_only/README.ja.md
 sed -n '1,220p' lab_11/README.ja.md
 sed -n '1,220p' lab_12/README.ja.md
 sed -n '1,220p' lab_13/README.ja.md
+sed -n '1,220p' lab_14/README.ja.md
 ```
 
 実験を再生成する場合も、各ラボREADMEに記載されたコマンドを正本とする。
@@ -415,6 +434,14 @@ python3 lab_13/run_all.py
 
 図・CSV・スクリプトごとのログは `lab_13/results/` に直接出力される。
 
+`lab_14` は、`lab_14/data/` に4市場の60分足を置いてから、8本のスクリプトを一括で実行する。価格データがない場合は、正本CSVだけで動くスクリプトを実行する。
+
+```bash
+python3 lab_14/run_all.py
+```
+
+図・CSV・スクリプトごとのログは `lab_14/results/` に直接出力される。
+
 スクリプトが `--output-dir` や `--outdir` を提供している場合は、既存の正本出力を壊さず試すために一時ディレクトリへ出力する。
 
 ## 管理方針
@@ -424,5 +451,5 @@ python3 lab_13/run_all.py
 - ルート README は索引とラボ一覧に限定する。
 - 実験の詳細、再現コマンド、主要結果、注意点は各 `lab_xxx/README.md` と `lab_xxx/README.ja.md` に書く。
 - コードから再生成できる成果物は、各ラボ内の専用出力ディレクトリにまとめる。
-- 新しい記事・実験を追加する場合は、`lab_14`、`lab_15` のように新しいディレクトリを作る。
+- 新しい記事・実験を追加する場合は、`lab_15`、`lab_16` のように新しいディレクトリを作る。
 - 記事本文に使う数値は、各ラボの正本出力CSV、JSON、Markdownから引用する。

@@ -58,6 +58,7 @@ The root README should not duplicate full experiment procedures. It should point
 | `lab_11` | FX 2Y yield-spread trend filter | EURUSD / USDJPY daily prices, USD / EUR / JPY 2Y yields, and FX Nexus regime/cost context | [README](lab_11/README.md) | [日本語](lab_11/README.ja.md) | `lab_11/outputs/yield_spread_filter/` |
 | `lab_12` | Portfolio diversification, covariance, and fat-tail risk | No external data; fixed-seed synthetic experiments | [README](lab_12/README.md) | [日本語](lab_12/README.ja.md) | `lab_12/figs/` |
 | `lab_13` | Trend vs. drift: mathematical limits of drift extraction | No external data; fixed-seed synthetic markets | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
+| `lab_14` | FX simulation of 13 famous technical methods (4 markets, 156 combinations) | USDJPY / EURUSD / EURJPY / AUDUSD 60-minute bars (price files not included) | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
 
 ## lab_1 Summary
 
@@ -269,6 +270,22 @@ The lab verifies the article's claims with closed-form calculations and fixed-se
 | Canonical output | `lab_13/results/` |
 | Role | Educational verification of drift-estimation limits, not a production strategy |
 
+## lab_14 Summary
+
+`lab_14` supports a Japanese article in preparation on famous technical trading methods in FX.
+
+The lab simulates 13 well-known methods, including the golden cross, MACD, and RSI, at their textbook settings on hourly, 4-hour, and daily bars in four FX markets over 16 years. After costs, capital shrank in 123 of 156 combinations, and no method-and-timeframe pair grew in all four markets.
+
+| Item | Content |
+|---|---|
+| Details | [lab_14/README.md](lab_14/README.md) |
+| Japanese | [lab_14/README.ja.md](lab_14/README.ja.md) |
+| Article outline | `lab_14/article/article_outline.ja.md` |
+| Scripts | `lab_14/v01_simulate.py` through `lab_14/v08_article_numbers.py`, batch runner `lab_14/run_all.py` |
+| Input data | 60-minute bars for four markets; not included because redistribution rights are unconfirmed (`lab_14/data/README.md`) |
+| Canonical output | `lab_14/results/` |
+| Role | Educational test of well-known methods, not a trading strategy |
+
 ## Usage
 
 Start with the README for the lab you want to inspect.
@@ -287,6 +304,7 @@ sed -n '1,220p' lab_10/README.md
 sed -n '1,220p' lab_11/README.md
 sed -n '1,220p' lab_12/README.md
 sed -n '1,220p' lab_13/README.md
+sed -n '1,220p' lab_14/README.md
 ```
 
 Use the Japanese files when working directly with the Japanese Qiita article text.
@@ -305,6 +323,7 @@ sed -n '1,220p' lab_10/article_materials_btc_only/README.ja.md
 sed -n '1,220p' lab_11/README.ja.md
 sed -n '1,220p' lab_12/README.ja.md
 sed -n '1,220p' lab_13/README.ja.md
+sed -n '1,220p' lab_14/README.ja.md
 ```
 
 For regeneration, use the commands documented in each lab README.
@@ -409,6 +428,14 @@ python3 lab_13/run_all.py
 
 The runner writes figures, CSVs, and per-script logs directly to `lab_13/results/`.
 
+For `lab_14`, place the 60-minute bars of the four markets in `lab_14/data/`, then run all eight scripts. Without the price files, the runner executes only the scripts that work from the canonical CSVs.
+
+```bash
+python3 lab_14/run_all.py
+```
+
+The runner writes figures, CSVs, and per-script logs directly to `lab_14/results/`.
+
 When a script exposes `--output-dir` or `--outdir`, write to a temporary output directory instead of overwriting canonical outputs.
 
 ## Maintenance Policy
@@ -418,5 +445,5 @@ When a script exposes `--output-dir` or `--outdir`, write to a temporary output 
 - Keep the root README focused on the index and lab list.
 - Put experiment details, reproduction commands, current results, and caveats in each lab README.
 - Store regenerable outputs in a dedicated output path inside each lab.
-- Add new articles or experiments as `lab_14`, `lab_15`, and so on.
+- Add new articles or experiments as `lab_15`, `lab_16`, and so on.
 - Cite article numbers from canonical output CSV, JSON, or Markdown files, not from hand-written summaries alone.
