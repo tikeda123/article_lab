@@ -108,6 +108,27 @@ items += [
     ("組み合わせ", "3つ全部 4市場平均%", -0.7, part["3つ全部（決めた規則）"], 0.05), ("組み合わせ", "試した設定の数", 36, len(setting), 0),
     ("組み合わせ", "4市場すべてでプラスの設定", 0, (setting > 0).all(axis=1).sum(), 0),
 ]
+edge = pd.read_csv(OUT / "v10_edge_per_trade.csv", index_col="timeframe")
+overlap = pd.read_csv(OUT / "v10_overlap.csv")["effective"]
+ratio = pd.read_csv(OUT / "v10_reward_ratio.csv")
+power = pd.read_csv(OUT / "v10_predictability.csv")
+month = power[power["days"] == 20].set_index("pair")
+for tf, row in {"1h": (0.65, 0.011, 1.7, -0.1), "4h": (1.27, 0.029, 2.3, 0.1), "1d": (3.03, 0.148, 4.9, -1.8)}.items():
+    items += [("考察", f"{tf} {c}", x, edge.loc[tf, c], tol) for c, x, tol in zip(("move", "cost", "needed", "actual"), row, (0.005, 0.0005, 0.05, 0.05))]
+for reward, win_rate, walk, year in ((0.5, 65.3, 66.7, -0.5), (1, 50.1, 50.0, -0.5), (2, 34.4, 33.3, 0.2), (3, 27.2, 25.0, 0.4), (4, 22.5, 20.0, 1.0)):
+    r = ratio[(ratio["pair"] == "USDJPY") & (ratio["reward"] == reward)].iloc[0]
+    items += [("考察", f"利確{reward:g}倍 {c}", x, r[c], 0.05) for c, x in (("win_rate", win_rate), ("random_walk", walk), ("annual", year))]
+four = ratio.groupby("reward")["annual"].mean()
+items += [
+    ("考察", "費用前の損益で |t| > 1.96 の足の数", 0, (edge["t_before_cost"].abs() > 1.96).sum(), 0),
+    ("考察", "13手法の実質の数（最小、3〜4個分）", 3, overlap.min(), 0.5), ("考察", "13手法の実質の数（最大、3〜4個分）", 4, overlap.max(), 0.5),
+    ("考察", "利確4倍 4市場平均の年率%", -1.0, four[4.0], 0.05), ("考察", "4市場平均が最も悪い利確の幅", 4, four.idxmin(), 0),
+    ("考察", "ドル円の年率の値動き%", 9, month.loc["USDJPY", "annual_vol"], 0.5), ("考察", "年1%を確かめる年数", 350, month.loc["USDJPY", "years_for_1pct"], 5),
+    ("クオンツ", "方向の相関 ドル円", 0.04, month.loc["USDJPY", "direction_corr"], 0.005), ("クオンツ", "方向の相関 最小", -0.06, month["direction_corr"].min(), 0.005),
+    ("クオンツ", "方向の相関 最大", 0.04, month["direction_corr"].max(), 0.005), ("クオンツ", "偶然の範囲", 0.14, month.loc["USDJPY", "noise_95"], 0.005),
+    ("クオンツ", "大きさの相関 ドル円", 0.51, month.loc["USDJPY", "size_corr"], 0.005), ("クオンツ", "大きさの相関 最小", 0.46, month["size_corr"].min(), 0.005),
+    ("クオンツ", "大きさの相関 最大", 0.63, month["size_corr"].max(), 0.005),
+]
 print("記事の数字と正本CSVの照合")
 ok = [check(f"第{c}章 {label}" if isinstance(c, int) else f"{c} {label}", want, float(got), tol) for c, label, want, got, tol in items]
 pd.DataFrame([{"chapter": c, "item": label, "article": want, "computed": round(float(got), 4), "ok": k} for (c, label, want, got, _), k in zip(items, ok)]).to_csv(OUT / "v08_article_numbers.csv", index=False)

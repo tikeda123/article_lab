@@ -288,7 +288,7 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 | 英語版 | [lab_14/README.md](lab_14/README.md) |
 | 記事原稿 | `lab_14/article/fx_technical_article_qiita.md` |
 | 記事の骨子 | `lab_14/article/article_outline.ja.md` |
-| 実験コード | `lab_14/v01_simulate.py` から `lab_14/v09_one_combination.py`。一括実行は `lab_14/run_all.py` |
+| 実験コード | `lab_14/v01_simulate.py` から `lab_14/v10_why.py`。一括実行は `lab_14/run_all.py` |
 | 入力データ | 4市場の60分足。再配布権を確認できていないため含まない（`lab_14/data/README.md`） |
 | 正本出力 | `lab_14/results/` |
 | 位置づけ | 有名な手法の教育用の検証。売買戦略の提案ではない |
@@ -435,7 +435,7 @@ python3 lab_13/run_all.py
 
 図・CSV・スクリプトごとのログは `lab_13/results/` に直接出力される。
 
-`lab_14` は、`lab_14/data/` に4市場の60分足を置いてから、9本のスクリプトを一括で実行する。価格データがない場合は、正本CSVだけで動くスクリプトを実行する。
+`lab_14` は、`lab_14/data/` に4市場の60分足を置いてから、10本のスクリプトを一括で実行する。価格データがない場合は、正本CSVだけで動くスクリプトを実行する。
 
 ```bash
 python3 lab_14/run_all.py

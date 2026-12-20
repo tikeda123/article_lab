@@ -17,7 +17,7 @@ This is an educational experiment. It is not investment advice and not a trading
 | Shared settings | `common.py` (markets, costs, policy rates, data loader, plot style) |
 | Methods | `methods.py` (13 methods, fixed textbook settings) |
 | Trading engine | `engine.py` (bar building, fills, P&L, statistics) |
-| Scripts | `v01_simulate.py` through `v09_one_combination.py` |
+| Scripts | `v01_simulate.py` through `v10_why.py` |
 | Batch runner | `run_all.py` |
 | Input data location | `data/` (price files not included, see [data/README.md](data/README.md)) |
 | Outputs (figures, CSV, logs) | `results/` |
@@ -76,8 +76,9 @@ Costs and swaps are assumptions and differ from any actual broker.
 | `v05_why_lose.py` | Why do they lose? | Gap to the break-even win rate; cost by timeframe | Partly |
 | `v06_luck.py` | Can the results be told apart from luck? | 2,000 coin-flip versions; a test that accounts for many trials | Yes |
 | `v07_checks.py` | Is the calculation right? | Independent recalculation, look-ahead test, cost identity | Yes |
-| `v08_article_numbers.py` | Are the article's numbers right? | Compares 135 article figures with the canonical CSVs | No |
+| `v08_article_numbers.py` | Are the article's numbers right? | Compares 176 article figures with the canonical CSVs | No |
 | `v09_one_combination.py` | Does one representative combination work? | Rule and criteria fixed in advance, run on USDJPY, checked in the other three markets | Yes |
+| `v10_why.py` | Why do they lose, and what can be predicted? | Predictive power versus cost, overlap of methods, profit targets, direction versus size | Yes |
 
 ## Key Results
 
@@ -151,6 +152,23 @@ This asks whether a combination works where single signals do not. The rule and 
 | Positive in at least two of the other three markets | Fail (one) |
 
 None of 36 alternative settings was positive in all four markets. In USDJPY 16 were positive, at best +1.9% a year (t 1.1).
+
+### Why they lose (v10)
+
+Expected profit per trade is split into "predictive power × size of the move − cost". Predictive power is the mean result before costs divided by the spread of results.
+
+| Timeframe | Size of the move | Spread and swap | Power needed | Actual power |
+|---|---:|---:|---:|---:|
+| 1 hour | 0.65% | 0.011% | 1.7% | −0.1% |
+| 4 hours | 1.27% | 0.029% | 2.3% | +0.1% |
+| 1 day | 3.03% | 0.148% | 4.9% | −1.8% |
+
+- **Actual power cannot be told apart from zero** (t before costs of −0.4 to +0.5).
+- **Judging by correlated results, the 13 methods are worth only 3 to 4 independent ones.** Adding indicators adds little information.
+- **Changing the profit target leaves the win rate close to that of a random walk.** For targets of 0.5 to 4 times the stop, the four-market average is −0.6% to −1.0% a year.
+- **Direction is not predictable, but the size of moves partly is.** Between one 20-day period and the next, the correlation is −0.06 to +0.04 for direction and +0.46 to +0.63 for volatility.
+
+![](results/v10_direction_vs_size.png)
 
 ## Caveats
 
