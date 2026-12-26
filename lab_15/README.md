@@ -41,7 +41,7 @@ python3 -m pip install -r lab_15/requirements.txt
 python3 lab_15/run_all.py
 ```
 
-The full run takes about 45 seconds. Without the price files, the runner executes only the code checks on synthetic markets (v02) and the number checks (v10, v17). With only the French Data Library file, it also draws the article figures (v09). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
+The full run takes about 45 seconds. Without the price files, the runner executes only the code checks on synthetic markets (v02) and the number checks (v10, v17). With only the French Data Library file, it also draws the outline figures (v09). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
 
 ## Fixed Settings
 
@@ -73,15 +73,15 @@ The usual formula for testing a correlation is not used, because turbulent perio
 | `v06_var.py` | Experiment 4: do unexpected losses still come in clusters? | Next-day 99% VaR, 1,000-day standard deviation against a recency-weighted version | Needed |
 | `v07_markets.py` | Does it hold elsewhere? | Experiments 1 to 3 on eight series | Needed |
 | `v08_recalc.py` | Are the main numbers right? | Five values recomputed in a different way, without `engine.py` | Needed |
-| `v09_article_figures.py` | Article figures | The three figures for the main text | Partly needed |
+| `v09_article_figures.py` | Outline figures | The three figures for the first outline (from 1928 and 1931) | Partly needed |
 | `v10_article_numbers.py` | Are the numbers in the outline and READMEs right? | Checked against the canonical CSVs | Not needed |
 | `v11_forecast_methods.py` | Does a forecast need a sophisticated method? | Errors of recent volatility, a recency-weighted average, and the regression on eight series | Needed |
 | `v12_stop_width.py` | What changes when the stop width follows volatility? | Hourly bars in four FX markets, opening both a long and a short every day | Needed |
 | `v13_equal_risk.py` | Where does the risk sit in an equal-money portfolio? | Share of total variance from QQQ, USDJPY, and Bitcoin | Needed |
 | `v14_options.py` | Is the forecast already in option prices? | S&P 500 volatility compared with the VIX | Needed |
 | `v15_usage_recalc.py` | Are the v11 to v14 numbers right? | 14 values recomputed in a different way | Needed |
-| `v16_usage_figures.py` | Figures on the uses | Five figures for the article and the README, plus the multipliers for loss estimates | Needed |
-| `v17_usage_numbers.py` | Are the numbers in the article and READMEs right? | Checked against the canonical CSVs; also runs the code printed in the article | Partly needed |
+| `v16_usage_figures.py` | Figures on the uses | Seven figures for the article, one for the README only (options), plus the multipliers for loss estimates | Needed |
+| `v17_usage_numbers.py` | Are the numbers in the article and READMEs right? | Checked against the canonical CSVs; the numbers behind the 1990 figures are recomputed in a different way | Partly needed |
 
 ## Current Results 1: Does the Forecast Add Profit? (v01 to v10)
 
@@ -189,6 +189,20 @@ USDJPY and EURUSD are left out of experiment 3, because their volatility stays b
 | Allocation (v13) | The largest market's share of risk falls by at least 20 points | From 84% to 38% | Supported |
 | Options (v14) | None (a trial calculation had already been seen) | Correlation with the option buyer's approximate P&L: predicted part +0.02, surprise +0.64 | Not judged |
 
+### Position size: comparison from 1990 (v05, v16)
+
+![](results/usage_growth_1990.png)
+
+The article compares the ways of holding stocks over 1990 to 2025, a period closer to its readers. The settings match one of the sensitivity checks fixed in advance in v05. However, **the decision to use this period in the article was made after seeing the results from 1931**.
+
+| Holding | Assets grew by a factor of | MaxDD | Sharpe ratio |
+|---|---:|---:|---:|
+| Adjusted to the forecast | 33.5 | −43% | 0.58 |
+| Constant holding (77% stocks) | 24.2 | −44% | 0.51 |
+| 100% stocks (for reference) | 40.8 | −55% | 0.51 |
+
+Assets include short-term interest on cash; taxes and inflation are ignored. The gain over constant holding is +0.9% a year (95% interval −0.2% to +2.2%), which includes zero, as do the results from 1931. The size of asset swings in the most turbulent year, relative to the calmest, shrank from 6.1 times to 3.1 times.
+
 ### Forecasting methods (v11)
 
 How much each method cuts the forecast error compared with the average over all past days: 1 means no error, 0 means no gain.
@@ -249,7 +263,7 @@ Share of the next 21 days' volatility explained: own forecast 51%, VIX 59%, both
 ### Checks (v15, v17)
 
 - The 14 main values from v11 to v14, recomputed in a different way, all matched.
-- The code printed in the article matched a plain day-by-day calculation.
+- For the results from 1990, 19 values (asset growth, MaxDD, Sharpe ratios, correlations and others) were recomputed day by day without `engine.py`, and all matched.
 
 ## Caveats
 

@@ -10,7 +10,7 @@ Set `LAB15_DATA_DIR` to read them from another folder.
 
 | ファイル / File | 内容 / Content | 入手先 / Source | 使う列 / Columns used |
 |---|---|---|---|
-| `F-F_Research_Data_Factors_daily.csv` | 米国株（市場全体） / US stock market | [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), "Fama/French 3 Factors [Daily]"（CRSP 202610版 / CRSP 202610 release） | `Mkt-RF`（%） |
+| `F-F_Research_Data_Factors_daily.csv` | 米国株（市場全体） / US stock market | [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html), "Fama/French 3 Factors [Daily]"（CRSP 202610版 / CRSP 202610 release） | `Mkt-RF`, `RF`（%） |
 | `sp500_daily.csv` | S&P 500、配当込みの超過リターン / excess total return | 自作。下の説明 / Built as described below | `date`, `exret` |
 | `GSPC.csv` | S&P 500、価格のみ / price only | Yahoo Finance `^GSPC` | 1列目が日付 / date first, `close` |
 | `GDAXI.csv` | DAX | Yahoo Finance `^GDAXI` | 同上 / same |

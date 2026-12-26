@@ -1,13 +1,16 @@
 """v16: 「使い方」の記事に載せる図。計算は v11〜v14 の結果と、これまでの関数を使う。"""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 import common as c
-from data import sp500_price, us_market, vix
-from engine import har_forecast, period_sums, rolling_vol
+from data import FF as FF_CSV, sp500_price, us_market, vix
+from engine import har_forecast, managed, period_sums, positions, rolling_vol, year_vol
+from experiments import decompose, persistence
 
 plt.rcParams.update({"font.size": 13, "axes.titlesize": 15, "axes.labelsize": 13})
 C_AQUA = "#1baf7a"
@@ -19,21 +22,46 @@ def note(fig, text: str, y: float) -> None:
     fig.text(0.01, y, text, color=c.C_GRAY, fontsize=10, va="top", linespacing=1.5)
 
 
-# 図1：同じ100万円でも、1日のふつうの値動きは変わる
+# 図8：続くのは値動きの大きさだけ（v09の図1と同じ見せ方で、1990年から）
 us = us_market()
-yen = pd.Series(1e6 * rolling_vol(us.x, 21)[:, 0], us.r.index).dropna() / 1e4
+first = int(us.r.index.searchsorted(pd.Timestamp("1990-01-02")))  # 記事の米国株は、すべて1990年から
+link = persistence(replace(us, r=us.r["1990":]))
+fig, (a, b) = plt.subplots(1, 2, figsize=(11, 5.2), gridspec_kw={"wspace": 0.26})
+x, v = 100 * link["ret"], 100 * link["vol"]
+a.scatter(x[:-1], x[1:], s=20, color=c.C_BLUE, alpha=0.45, lw=0)
+lim = np.abs(x).max() * 1.08
+a.set(xlim=(-lim, lim), ylim=(-lim, lim), xlabel="ある21営業日のリターン（%）", ylabel="次の21営業日（%）")
+a.xaxis.set_major_formatter(minus)
+a.yaxis.set_major_formatter(minus)
+a.set_title(f"リターンは続かない（相関 {link['リターン相関']:+.2f}）".replace("-", "−"))
+b.scatter(v[:-1], v[1:], s=20, color=c.C_BLUE, alpha=0.45, lw=0)
+lim = (v.min() * 0.9, v.max() * 1.1)
+b.set(xscale="log", yscale="log", xlim=lim, ylim=lim, xlabel="ある21営業日の値動きの大きさ（年率%）", ylabel="次の21営業日（年率%）")
+for ax in (b.xaxis, b.yaxis):
+    ax.set_major_locator(plt.FixedLocator([5, 10, 20, 40, 80]))
+    ax.set_major_formatter(plt.FormatStrFormatter("%d"))
+    ax.set_minor_locator(plt.NullLocator())
+b.set_title(f"値動きの大きさは続く（相関 {link['ボラ相関']:+.2f}）")
+for ax in (a, b):
+    ax.grid(True)
+note(fig, f"1990〜2025年を21営業日ごとに区切った{link['期間数']:,}期間。右の図は対数目盛。\n" + FF, -0.02)
+c.save(fig, "usage_fig8_persistence.png")
+g = decompose(us, first=first)
+
+# 図1：同じ100万円でも、1日のふつうの値動きは変わる
+yen = pd.Series(1e6 * rolling_vol(us.x, 21)[:, 0], us.r.index)["1990":] / 1e4
 fig, ax = plt.subplots(figsize=(11, 4.8))
 ax.plot(yen.index, yen, color=c.C_BLUE, lw=1.1)
 ax.axhline(yen.median(), color=c.C_GRAY, lw=1.2, ls=(0, (5, 4)))
 ax.annotate(f"真ん中の値\n{yen.median():.2f}万円", (1, yen.median()), xycoords=("axes fraction", "data"), xytext=(8, 0), textcoords="offset points", ha="left", va="center", color=c.C_INK, fontsize=11.5)
-for a, b, text in (("1929", "1930", "1929年の暴落"), ("1987", "1988", "1987年の急落"), ("2008", "2009", "金融危機"), ("2020", "2020", "コロナ")):
+for a, b, text in (("2002", "2002", "ITバブルの崩壊"), ("2008", "2009", "金融危機"), ("2020", "2020", "コロナ"), ("2025", "2025", "2025年4月")):
     s = yen[a:b]
-    ax.annotate(text, (s.idxmax(), s.max()), xytext=(0, 6), textcoords="offset points", ha="left" if a == "1929" else "center", color=c.C_GRAY, fontsize=11.5)
+    ax.annotate(text, (s.idxmax(), s.max()), xytext=(0, 6), textcoords="offset points", ha="center", color=c.C_GRAY, fontsize=11.5)
 ax.set(ylabel="1日の増減額（万円）", xlim=(yen.index[0], yen.index[-1]), ylim=(0, yen.max() * 1.12))
 ax.set_title("100万円を持ち続けても、1日に増減する額は時期によって大きく違う")
 ax.grid(True, axis="y")
-note(fig, "直近21営業日の、日次リターンの二乗平均の平方根 × 100万円。1928〜2025年。\n" + FF, -0.01)
-c.save(fig, "usage_fig1_yen.png")
+note(fig, "直近21営業日の、日次リターンの二乗平均の平方根 × 100万円。1990〜2025年。\n" + FF, -0.01)
+c.save(fig, "usage_yen_1990.png")
 pd.DataFrame([{"最小": yen.min(), "5%": yen.quantile(0.05), "中央": yen.median(), "95%": yen.quantile(0.95), "最大": yen.max(), "最大の日": yen.idxmax().date(), "最小の日": yen.idxmin().date()}]).to_csv(c.OUT / "v16_yen.csv", index=False)
 
 # 図2：損切りに当たる割合
@@ -101,6 +129,69 @@ for ax in (a, b):
 fig.suptitle("株価が2倍動く時期は、株を半分にすれば、資産の増減は変わらない", x=0.01, ha="left", y=1.03, fontsize=16, fontweight="bold")
 note(fig, "説明のための例で、実データではない。増減額は、増える場合と減る場合のどちらもある。", 0.05)
 c.save(fig, "usage_fig5_example.png")
+
+# 図7と図6：1990年からの、資産の増減の大きさ（図7）、資産の伸びと最高額からの下落（図6）。持ち方は v05 の「回帰予測（1990年〜）」と同じ
+f = har_forecast(us.x, us.init)
+w = positions(f, us.ppy, first)
+z, fixed, ratio = managed(us.x, w, first)
+days = us.r.index[first + 2:]
+ADJ, FIX, ALL = "予測に応じて保有量を変える", f"固定保有（株{100 * ratio[0]:.0f}%）", "株100%のまま（参考）"
+SAME = "固定保有の比率は、全期間で見た資産の増減の大きさが同じになるようにした。"
+
+risk = pd.DataFrame({k: 100 * year_vol(x, us.ppy[first + 2:])[:, 0] for k, x in ((ADJ, z), (FIX, fixed))}, days[c.YEAR_ROWS - 1:])
+fig, ax = plt.subplots(figsize=(11, 5))
+ax.plot(risk.index, risk[FIX], color=c.C_ORANGE, lw=1.8, label=FIX)
+ax.plot(risk.index, risk[ADJ], color=c.C_BLUE, lw=1.8, label=ADJ)
+ax.set(ylabel="資産の増減の大きさ（直近1年、年率%）", ylim=(0, 41), xlim=(risk.index[0], risk.index[-1]))
+for a, b, text in (("2002", "2003", "ITバブルの崩壊"), ("2009", "2010", "金融危機"), ("2020", "2021", "コロナ")):
+    t = risk[a:b].max(axis=1)
+    ax.annotate(text, (t.idxmax(), t.max()), xytext=(0, 7), textcoords="offset points", ha="center", color=c.C_GRAY, fontsize=11.5)
+ax.set_title(f"固定保有は{risk[FIX].min():.0f}〜{risk[FIX].max():.0f}%、保有量を変えると{risk[ADJ].min():.0f}〜{risk[ADJ].max():.0f}%")
+ax.grid(True, axis="y")
+ax.legend(frameon=False, loc="upper left", labelcolor=c.C_INK)
+note(fig, f"1990〜2025年。{SAME}直近252営業日で計算。\n" + FF, -0.02)
+c.save(fig, "usage_fig7_risk.png")
+
+ex = pd.DataFrame({ADJ: z[:, 0], FIX: fixed[:, 0], ALL: us.x[first + 2:, 0]}, days)  # 短期金利を引いたリターン
+raw = pd.read_csv(FF_CSV, skiprows=4, header=0, names=["d", "mkt", "smb", "hml", "rf"], dtype=str)
+raw = raw[raw["d"].str.strip().str.fullmatch(r"\d{8}", na=False)]
+cash = pd.Series(raw["rf"].astype(float).to_numpy() / 100, pd.to_datetime(raw["d"].str.strip())).reindex(days)
+assert cash.notna().all()
+asset = 100 * (1 + ex.add(cash, axis=0)).cumprod()  # 100万円が何万円になったか。現金には短期金利がつく
+fall = asset / asset.cummax().clip(lower=100) - 1
+py = len(days) / ((days[-1] - days[0]).days / 365.25)
+sharpe = lambda x: x.mean() / x.std(ddof=0) * py**0.5
+
+fig, (a, b) = plt.subplots(2, 1, figsize=(11, 9.4), sharex=True, gridspec_kw={"hspace": 0.18, "height_ratios": (1, 1)})
+for k, col, lw, dy in ((ALL, "#a09f98", 1.4, 5), (FIX, c.C_ORANGE, 1.8, -3), (ADJ, c.C_BLUE, 1.8, 0)):
+    a.plot(days, asset[k], color=col, lw=lw, label=k)
+    a.annotate(f"約{round(asset[k].iloc[-1], -1):,.0f}万円", (1, asset[k].iloc[-1]), xycoords=("axes fraction", "data"), xytext=(8, dy), textcoords="offset points", va="center", color=c.C_INK, fontsize=12)
+    b.plot(days, 100 * fall[k], color=col, lw=1.2)
+    low = fall[k].idxmin()
+    b.plot(low, 100 * fall[k].min(), "o", ms=8, color=col, mec="white", mew=1.5, zorder=5)
+    b.annotate(f"{100 * fall[k].min():.0f}%".replace("-", "−"), (low, 100 * fall[k].min()), xytext=(8, -4), textcoords="offset points", va="top", color=c.C_INK, fontsize=13, fontweight="bold")
+tick = [100 * 2**k for k in range(6)]
+a.set(yscale="log", ylim=(75, 5200), xlim=(days[0], days[-1]))
+a.set_yticks(tick, [f"{v:,}万円" for v in tick])
+a.yaxis.set_minor_locator(plt.NullLocator())
+a.set_title("1990年の100万円は、いくらになったか")
+h, l = a.get_legend_handles_labels()
+a.legend(h[::-1], l[::-1], frameon=False, loc="upper left", labelcolor=c.C_INK)
+b.set(ylim=(-64, 2), ylabel="最高額からの下落（%）")
+b.yaxis.set_major_formatter(minus)
+b.set_title("資産は、それまでの最高額から何%減ったか（●がMaxDD）")
+for ax in (a, b):
+    ax.grid(True, axis="y")
+note(fig, f"上の図は1目盛りで2倍。現金には短期金利がつくとし、税金、物価の上昇、為替は考えていない。\n{SAME}\nデータ：Kenneth R. French Data Library（米国株の市場全体）", 0.065)
+c.save(fig, "usage_growth_1990.png")
+calm = ex.drop(ex["2008-09":"2009-03"].index)  # 結果を見た後に加えた計算：金融危機の7か月を除く
+pd.DataFrame([{"持ち方": k, "開始": days[0].date(), "終了": days[-1].date(), "100万円が（万円）": asset[k].iloc[-1], "年率の伸び": (asset[k].iloc[-1] / 100) ** (py / len(days)) - 1, "シャープ": sharpe(ex[k]),
+               "シャープ 金融危機の7か月を除く": sharpe(calm[k]), "最大の下落幅": fall[k].min(), "最大の下落の日": fall[k].idxmin().date(), "2000〜2003年の下落幅": fall[k]["2000":"2003"].min(), "2007〜2009年の下落幅": fall[k]["2007-10":"2009"].min()} for k in ex]).to_csv(c.OUT / "v16_growth.csv", index=False)
+held = pd.Series(w[first + 2:, 0], days)
+top, low = asset[ADJ]["2000":"2002"].idxmax(), fall[ADJ]["2000":"2003"].idxmin()
+pd.DataFrame([{"リターン相関": link["リターン相関"], "リターン相関 偶然の下": link["リターン範囲"][0], "リターン相関 偶然の上": link["リターン範囲"][1], "ボラ相関": link["ボラ相関"], "期間数": link["期間数"],
+               **{f"予測 {n}": g["予測3群"][k][0] for k, n in enumerate(("小さい", "中くらい", "大きい"))}, "予測より荒れた": g["外れ3群"][2][0],
+               "ITバブル 最高額の日": top.date(), "ITバブル 底の日": low.date(), "ITバブルの平均比率": held[top:low].mean(), "固定の比率": ratio[0], "1997年10月27日の比率": held["1997-10-27"]}]).to_csv(c.OUT / "v16_since1990.csv", index=False)
 
 # 図4：オプションの買い手の損益（めやす）
 s = sp500_price()

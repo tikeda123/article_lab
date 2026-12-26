@@ -1,10 +1,8 @@
-"""v17: 「使い方」の記事とREADMEの数字を results/ のCSVと照合し、記事に載せたコードも動かす。
+"""v17: 「使い方」の記事とREADMEの数字を results/ のCSVと照合し、図1と図5の数字を別の書き方で計算し直す。
 
-コードの確認だけは価格データを使う。ない場合は飛ばす。
+計算し直す部分だけは、French Data Library のファイルを使う。ない場合は飛ばす。
 """
 from __future__ import annotations
-
-import re
 
 import numpy as np
 import pandas as pd
@@ -14,12 +12,13 @@ import common as c
 A, JA, EN = "記事", "README.ja", "README"
 TEXT = {k: (c.HERE / p).read_text(encoding="utf-8") for k, p in ((A, "article/article_usage_qiita.ja.md"), (JA, "README.ja.md"), (EN, "README.md"))}
 read = lambda f, **k: pd.read_csv(c.OUT / f"{f}.csv", **k)
-v3, v4 = read("v03_persistence").iloc[0], read("v04_decompose").iloc[0]
+v3 = read("v03_persistence").iloc[0]
 v5 = read("v05_sizing").set_index("設定")
-v11, siz = read("v11_forecast_methods", index_col=0), read("v11_sizing_by_method").set_index("方法")
+v11 = read("v11_forecast_methods", index_col=0)
 v12, ex, v13, v14 = read("v12_stop_width"), read("v12_stop_width_extra"), read("v13_equal_risk"), read("v14_options").iloc[0]
 yen = read("v16_yen").iloc[0]
-main = v5.loc["主：回帰予測、毎日判断"]
+gr, new = read("v16_growth"), read("v16_since1990").iloc[0]
+main, long = v5.loc["回帰予測（1990年〜）"], v5.loc["主：回帰予測、毎日判断"]  # 記事の比較は1990年から。1931年からの結果は条件の欄に書く
 
 
 def pct(v: float, d: int = 0, sign: str = "") -> str:
@@ -34,24 +33,39 @@ items = []
 add = lambda label, text, doc=A: items.append((doc, label, text))
 
 # 予測できること、できないこと
-add("続くか", f"の相関は{num(v3['リターン相関'])}、値動きの大きさの相関は{num(v3['ボラ相関'], 2, '+')}でした")
-for name, x in zip(("小さい", "中くらい", "大きい"), v4["予測 低中高の平均リターン"].replace("-", "−").split(" / ")):
-    add(f"予測の群 {name}", f"| {name} | {x} |")
+add("続くか", f"の相関は{num(new['リターン相関'])}、値動きの大きさの相関は{num(new['ボラ相関'], 2, '+')}でした")
+assert new["リターン相関 偶然の下"] < new["リターン相関"] < new["リターン相関 偶然の上"]
+for name in ("小さい", "中くらい", "大きい"):
+    add(f"予測の群 {name}", f"| {name} | {pct(new[f'予測 {name}'], 1, '+')} |")
+add("1928年からの相関", f"リターンが{num(v3['リターン相関'])}、値動きの大きさが{num(v3['ボラ相関'], 2, '+')}でした")
 add("図2の最小と最大", f"静かな時期は約{yen['最小']:.2f}万円、最も荒れた時期は約{yen['最大']:.1f}万円")
-assert yen["最大"] / yen["最小"] > 30
+assert 20 < yen["最大"] / yen["最小"] < 30 and str(yen["最小の日"]) > "1990"
 # 1 持つ量
 add("年率15%の1日分", f"1日ではおよそ{15 / 252**0.5:.1f}%")
 for f, t in ((10, "100万円（上限）"), (20, "75万円"), (30, "50万円"), (60, "25万円")):
     assert round(100 * min(1, 15 / f)) == int(t.split("万")[0])
     add(f"早見表 {f}%", f"| {f}% | {t} |")
 rng = lambda s: s.replace("%", "", 1)
-add("対象の年数", f"米国株の約{int(main['年数'])}年分")
+add("対象の年数", f"米国株の1990〜2025年、約{main['年数']:.0f}年分")
 add("1年の値動きの大きさ", f"固定して持つと{rng(main['1年ボラ 固定'])}、予測に合わせると{rng(main['1年ボラ 調整'])}でした")
 add("最大÷最小", f"{main['最大÷最小 固定']:.1f}倍から{main['最大÷最小 調整']:.1f}倍に縮まって")
 span = f"{pct(main['区間下'], 1, '+')[:-1]}〜{pct(main['区間上'], 1, '+')}"
-add("利益の差", f"利益の差は年{pct(main['差（年率）'], 1, '+')}で")
-add("利益の差の区間", f"は{span}でした")
-add("コードの方法 最大÷最小", f"最も静かな1年の{siz.loc['直近ほど重くする平均（0.94）', '最大÷最小 調整']:.1f}倍でした")
+add("利益の差の区間", f"1年あたりの差は{pct(main['差（年率）'], 1, '+')}で、95%信頼区間（データの偶然で結果がぶれる幅の目安）は{span}です。約{main['年数']:.0f}年分でも")
+span = f"{pct(long['区間下'], 1, '+')[:-1]}〜{pct(long['区間上'], 1, '+')}"
+add("1931年からの結果", f"{long['最大÷最小 固定']:.1f}倍から{long['最大÷最小 調整']:.1f}倍に縮み、利益の差は年{pct(long['差（年率）'], 1, '+')}（95%信頼区間は{span}）")
+add("1931年からの年数", f"1931年からの約{int(long['年数'])}年分")
+# 1の続き：資産の伸びとシャープレシオ
+for _, x in gr.iterrows():
+    add(f"資産の伸びの表 {x['持ち方']}", f"| {x['持ち方']} | 約{round(x['100万円が（万円）'], -1):,.0f}万円 | {pct(x['最大の下落幅'])} | {num(x['シャープ'])} |")
+adj, fix, full = (x for _, x in gr.iterrows())
+assert str(adj["開始"])[:4] == "1990" and full["100万円が（万円）"] > adj["100万円が（万円）"]
+add("株100%の下落", f"資産が一時{-100 * full['最大の下落幅']:.0f}%減って")
+add("固定保有との差", f"固定保有より約{10 * (adj['100万円が（万円）'] / fix['100万円が（万円）'] - 1):.0f}割多く")
+add("金融危機の下落", f"減り方が{-100 * adj['2007〜2009年の下落幅']:.0f}%にとどまりました（固定保有は{-100 * fix['2007〜2009年の下落幅']:.0f}%）")
+assert str(new["ITバブル 最高額の日"])[:4] == "2000" and str(new["ITバブル 底の日"])[:4] == "2002" and adj["2000〜2003年の下落幅"] == adj["最大の下落幅"]
+add("ITバブル崩壊の下落", f"2000〜2002年の下落では{-100 * adj['2000〜2003年の下落幅']:.0f}%減り、固定保有の{-100 * fix['2000〜2003年の下落幅']:.0f}%より大きく")
+add("ITバブル崩壊の比率", f"株の比率は平均{pct(new['ITバブルの平均比率'])}で、固定保有の{pct(new['固定の比率'])}とほぼ同じ")
+add("1997年の急落の日の比率", f"1997年10月27日の急落の日、株の比率は{pct(new['1997年10月27日の比率'])}のまま")
 # 2 配分
 g = v13[v13["設定"] == "主：3市場、直近63日"]
 SAME, RISK = (g[g["持ち方"] == k].set_index("市場") for k in ("同じ金額", "予測に合わせる"))
@@ -75,14 +89,12 @@ assert q.iloc[0] <= 0.5 < q.iloc[1:].min()
 add("判定の表 損切り", f"ドル円は当たり（{q.iloc[0]:.2f}倍）、ほかの3市場は外れた（{q.iloc[1:].min():.2f}〜{q.iloc[1:].max():.2f}倍）")
 h = 100 * ex["回帰 差"].abs()
 add("回帰の偏り", f"ドル円で{h.iloc[0]:.0f}ポイント、ほかの3市場で{np.ceil(h.iloc[1:].max()):.0f}ポイント以内")
-n = -100 * ex["0.94 差"]
-assert (n > 0).all()
-add("コードの方法 損切りの偏り", f"逆向きの偏りが{n.min():.0f}〜{n.max():.0f}ポイント残ります")
-assert max(ex[f"{k} 損益"].abs().max() for k in ("固定", "予測", "0.94", "回帰")) < 0.0003  # 平均損益はほぼゼロ
+assert max(ex[f"{k} 損益"].abs().max() for k in ("固定", "予測", "回帰")) < 0.0003  # 平均損益はほぼゼロ
 assert str(e["開始"])[:4] == "2013"
 # 限界と条件
-add("予測より荒れた期間", f"平均リターンは{v4['外れ 低中高の平均リターン'].replace('-', '−').split(' / ')[2]}でした")
-add("最大の下落幅", f"{pct(main['最大下落 固定'])}から{pct(main['最大下落 調整'])}に")
+add("予測より荒れた期間", f"平均リターンは{pct(new['予測より荒れた'], 1)}でした")
+assert pct(main["最大下落 固定"]) == pct(main["最大下落 調整"])
+add("短期金利を除いた最大の下落幅", f"MaxDDは、固定保有も保有量を変えた場合も約{pct(main['最大下落 固定'])}です")
 m8 = v11.drop("中央値")
 gap = (m8["回帰（これまでの主な方法）"] - m8["直近21日の実績"]).median()
 add("予測の方法の差", f"差は{gap:.2f}で、回帰のほうが正確")
@@ -104,6 +116,11 @@ for doc in (JA, EN):
     add("オプション 予測できた分", num(v14["買い手と予測できた分"], 2, "+"), doc)
     add("オプション 外れた分", num(v14["買い手と外れた分"], 2, "+"), doc)
     add("オプション 説明力", f"{pct(v14['R2 予測'])}{'、VIX ' if ja else ', VIX '}{pct(v14['R2 VIX'])}{'、両方 ' if ja else ', both '}{pct(v14['R2 両方'])}", doc)
+    for (_, x), name in zip(gr.iterrows(), (("予測に応じて保有量を変える", "固定保有（株77%）", "株100%のまま（参考）") if ja else ("Adjusted to the forecast", "Constant holding (77% stocks)", "100% stocks (for reference)"))):
+        add(f"1990年から {name}", f"| {name} | {round(x['100万円が（万円）'], -1) / 100:.1f} | {pct(x['最大の下落幅'])} | {num(x['シャープ'])} |", doc)
+    lo, hi = pct(main["区間下"], 1, "+"), pct(main["区間上"], 1, "+")
+    add("1990年から 利益の差", f"年 {pct(main['差（年率）'], 1, '+')}（95%区間 {lo} 〜 {hi}）" if ja else f"{pct(main['差（年率）'], 1, '+')} a year (95% interval {lo} to {hi})", doc)
+    add("1990年から 増減の大きさ", f"{main['最大÷最小 固定']:.1f}倍から{main['最大÷最小 調整']:.1f}倍" if ja else f"from {main['最大÷最小 固定']:.1f} times to {main['最大÷最小 調整']:.1f} times", doc)
 
 rows = [{"文書": d, "項目": a, "表記": b, "一致": b in TEXT[d]} for d, a, b in items]
 for r in rows:
@@ -113,30 +130,47 @@ t.to_csv(c.OUT / "v17_usage_numbers.csv", index=False)
 print(f"\n{int(t['一致'].sum())}/{len(t)} 項目が一致")
 good = bool(t["一致"].all())
 
-# 記事のコードを、そのまま動かす（QQQ、ドル円、ビットコインの終値）
-from data import DATA, _fx_file, others  # noqa: E402
+# 図1と図5の数字を、engine.py を使わない v08 の1日ずつの計算から求め直す
+from data import FF, us_market  # noqa: E402
 
-if not all(x.exists() for x in (DATA / "qqq_1d.csv", DATA / "btc-usd_1d.csv", DATA / "GDAXI.csv", *map(_fx_file, ("USDJPY", "EURUSD", "AUDUSD")))):
-    print("価格データがないため、記事のコードの確認は飛ばす")
+if not FF.exists():
+    print("価格データがないため、図1と図5の計算し直しは飛ばす")
     raise SystemExit(0 if good else 1)
-codes = [x for x in re.findall(r"```python\n(.*?)```", TEXT[A], re.S)]
-level = pd.concat([(1 + s.r).cumprod().rename(s.key) for s in others() if s.key in ("qqq", "usdjpy", "btc")], axis=1, join="inner")
-env = {"close": level["qqq"]}
-exec(codes[0], env)
-day, hold, ret = env["day"], env["hold"], env["ret"]
-one = pd.Series(np.nan, ret.index)  # 1日ずつの素朴な計算
-v = None
-for t, x in ret.dropna().items():
-    v = x * x if v is None else 0.94 * v + 0.06 * x * x
-    one[t] = v**0.5
-gap1 = (day - one).abs().max()
-i = 1000
-gap2 = abs(env["pnl"].iloc[i] - 1e6 * min(1, 0.15 / (one.iloc[i - 2] * 252**0.5)) * ret.iloc[i])
-gap4 = (env["size"] * env["width"] - 1e4).abs().max()  # 損切りになったときの損失は1万円
-env2 = {"year": level.pct_change().pow(2).ewm(alpha=0.06, adjust=False).mean().pow(0.5).iloc[63:] * 252**0.5}
-exec(codes[1], env2)
-gap3 = (env2["w"].sum(axis=1) - 1).abs().max()
-ok = gap1 < 1e-12 and gap2 < 1e-6 and gap3 < 1e-12 and gap4 < 1e-6
-print(f"記事のコード：{'[OK ]' if ok else '[NG ]'} 1日ずつの計算との差 {gap1:.0e}、損益の差 {gap2:.0e}円、配分の合計のずれ {gap3:.0e}、損切りの損失のずれ {gap4:.0e}円")
-print(f"  参考：QQQでの保有額の範囲 {hold.iloc[63:].min() / 1e4:.0f}〜{hold.max() / 1e4:.0f}万円")
-raise SystemExit(0 if ok and good else 1)
+
+from v08_recalc import forecast_and_sizing  # noqa: E402
+
+us = us_market()
+first = int(us.r.index.searchsorted(pd.Timestamp("1990-01-02")))
+miss, ret, pnl, fixed, pred = forecast_and_sizing(us, first)[4]
+days = us.r.index[first + 2:]
+rate = {}
+for line in open(FF, encoding="utf-8"):
+    cell = [x.strip() for x in line.split(",")]
+    if len(cell) == 5 and len(cell[0]) == 8 and cell[0].isdigit():
+        rate[cell[0]] = float(cell[4]) / 100
+rf = [rate[d.strftime("%Y%m%d")] for d in days]
+crisis = np.array([(2008, 9) <= (d.year, d.month) <= (2009, 3) for d in days])
+diff = []
+for (_, g), x in zip(gr.iterrows(), (pnl, fixed, us.r.to_numpy()[first + 2:])):
+    money = top = 100.0
+    low = 0.0
+    for a, b in zip(x, rf):
+        money *= 1 + a + b
+        top = max(top, money)
+        low = min(low, money / top - 1)
+    per = (len(days) / ((days[-1] - days[0]).days / 365.25)) ** 0.5
+    diff += [money / g["100万円が（万円）"] - 1, low - g["最大の下落幅"], x.mean() / x.std() * per - g["シャープ"], x[~crisis].mean() / x[~crisis].std() * per - g["シャープ 金融危機の7か月を除く"]]
+at = days.get_loc(pd.Timestamp("1997-10-27"))  # 損益 ÷ 株のリターン ＝ その日の比率（この日は費用なし）
+diff.append(pnl[at] / us.r[days[at]] - new["1997年10月27日の比率"])
+n = len(ret)
+low, high = (n - 1) // 3 + 1, 2 * (n - 1) // 3 + 1  # 小さい順に並べて3等分する位置（分位点は (期間数−1)/3 番目）
+for x, names in ((pred, ("予測 小さい", "予測 中くらい", "予測 大きい")), (miss, (None, None, "予測より荒れた"))):
+    line = ret[np.argsort(x, kind="stable")]
+    diff += [part.mean() - new[name] for part, name in zip((line[:low], line[low:high], line[high:]), names) if name]
+r90 = us.r["1990":].to_list()
+block = [r90[k:k + 21] for k in range(0, len(r90) - 20, 21)]
+total, size = [sum(b) for b in block], [np.log(sum(x * x for x in b) / 21) / 2 for b in block]
+diff += [np.corrcoef(total[:-1], total[1:])[0, 1] - new["リターン相関"], np.corrcoef(size[:-1], size[1:])[0, 1] - new["ボラ相関"]]
+ok2 = max(abs(x) for x in diff) < 1e-6
+print(f"図1と図5の数字：{'[OK ]' if ok2 else '[NG ]'} 1日ずつの計算との差は最大 {max(abs(x) for x in diff):.0e}（{len(diff)}項目）")
+raise SystemExit(0 if ok2 and good else 1)
