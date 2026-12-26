@@ -1,0 +1,3 @@
+  -> results/article_fig1_persistence.png
+  -> results/article_fig2_decompose.png
+  -> results/article_fig3_risk.png
