@@ -59,6 +59,7 @@ The root README should not duplicate full experiment procedures. It should point
 | `lab_12` | Portfolio diversification, covariance, and fat-tail risk | No external data; fixed-seed synthetic experiments | [README](lab_12/README.md) | [日本語](lab_12/README.ja.md) | `lab_12/figs/` |
 | `lab_13` | Trend vs. drift: mathematical limits of drift extraction | No external data; fixed-seed synthetic markets | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 | `lab_14` | FX simulation of 13 famous technical methods (4 markets, 156 combinations) | USDJPY / EURUSD / EURJPY / AUDUSD 60-minute bars (price files not included) | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
+| `lab_15` | Volatility forecasts, profit, and the amount of risk (98 years of US stocks and 7 other series) | Daily returns of the US stock market, S&P 500, QQQ, DAX, FX, and BTC (price files not included) | [README](lab_15/README.md) | [日本語](lab_15/README.ja.md) | `lab_15/results/` |
 
 ## lab_1 Summary
 
@@ -288,6 +289,22 @@ The lab simulates 13 well-known methods, including the golden cross, MACD, and R
 | Canonical output | `lab_14/results/` |
 | Role | Educational test of well-known methods, not a trading strategy |
 
+## lab_15 Summary
+
+`lab_15` supports a Japanese Qiita article in preparation, "なぜ、ボラティリティは予測できるのに、利益に直結しないのか？".
+
+The lab asks whether volatility forecasts add profit and, if not, what they are good for, using 98 years of US stock returns and seven other series. Losses were tied to the part of volatility that the forecast missed, not to the part it predicted. Adjusting positions to the forecast could not be shown to raise profit; what it clearly did was even out the amount of risk taken.
+
+| Item | Content |
+|---|---|
+| Details | [lab_15/README.md](lab_15/README.md) |
+| Japanese | [lab_15/README.ja.md](lab_15/README.ja.md) |
+| Article outline | `lab_15/article/article_outline.ja.md` |
+| Scripts | `lab_15/v01_data_audit.py` through `lab_15/v10_article_numbers.py`, batch runner `lab_15/run_all.py` |
+| Input data | Price files behind the daily returns of eight series; not included because redistribution rights are unconfirmed (`lab_15/data/README.md`) |
+| Canonical output | `lab_15/results/` |
+| Role | Educational test of what volatility forecasts are good for, not a trading strategy |
+
 ## Usage
 
 Start with the README for the lab you want to inspect.
@@ -307,6 +324,7 @@ sed -n '1,220p' lab_11/README.md
 sed -n '1,220p' lab_12/README.md
 sed -n '1,220p' lab_13/README.md
 sed -n '1,220p' lab_14/README.md
+sed -n '1,220p' lab_15/README.md
 ```
 
 Use the Japanese files when working directly with the Japanese Qiita article text.
@@ -326,6 +344,7 @@ sed -n '1,220p' lab_11/README.ja.md
 sed -n '1,220p' lab_12/README.ja.md
 sed -n '1,220p' lab_13/README.ja.md
 sed -n '1,220p' lab_14/README.ja.md
+sed -n '1,220p' lab_15/README.ja.md
 ```
 
 For regeneration, use the commands documented in each lab README.
@@ -438,6 +457,14 @@ python3 lab_14/run_all.py
 
 The runner writes figures, CSVs, and per-script logs directly to `lab_14/results/`.
 
+For `lab_15`, place the price files in `lab_15/data/`, then run all ten scripts. Without the price files, the runner executes only the code checks on synthetic markets and the number check.
+
+```bash
+python3 lab_15/run_all.py
+```
+
+The runner writes figures, CSVs, and per-script logs directly to `lab_15/results/`.
+
 When a script exposes `--output-dir` or `--outdir`, write to a temporary output directory instead of overwriting canonical outputs.
 
 ## Maintenance Policy
@@ -447,5 +474,5 @@ When a script exposes `--output-dir` or `--outdir`, write to a temporary output 
 - Keep the root README focused on the index and lab list.
 - Put experiment details, reproduction commands, current results, and caveats in each lab README.
 - Store regenerable outputs in a dedicated output path inside each lab.
-- Add new articles or experiments as `lab_15`, `lab_16`, and so on.
+- Add new articles or experiments as `lab_16`, `lab_17`, and so on.
 - Cite article numbers from canonical output CSV, JSON, or Markdown files, not from hand-written summaries alone.

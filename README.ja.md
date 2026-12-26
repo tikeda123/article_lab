@@ -59,6 +59,7 @@ READMEを更新する場合は、英語版と日本語版の実験目的、正�
 | `lab_12` | ポートフォリオ分散・共分散・ファットテール | 外部データなし。固定シードの人工実験 | [README](lab_12/README.md) | [日本語](lab_12/README.ja.md) | `lab_12/figs/` |
 | `lab_13` | トレンドとドリフト：ドリフト抽出の数学的限界 | 外部データなし。固定シードの人工市場 | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 | `lab_14` | 有名なテクニカル13手法のFXシミュレーション（4市場・156通り） | USDJPY / EURUSD / EURJPY / AUDUSD 60分足（価格データは含まない） | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
+| `lab_15` | ボラティリティの予測と利益・リスク量（米国株98年分と7系列） | 米国株（市場全体） / S&P 500 / QQQ / DAX / 為替 / BTC の日次リターン（価格データは含まない） | [README](lab_15/README.md) | [日本語](lab_15/README.ja.md) | `lab_15/results/` |
 
 ## lab_1 概要
 
@@ -294,6 +295,22 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 | 正本出力 | `lab_14/results/` |
 | 位置づけ | 有名な手法の教育用の検証。売買戦略の提案ではない |
 
+## lab_15 概要
+
+`lab_15` は、準備中のQiita記事「なぜ、ボラティリティは予測できるのに、利益に直結しないのか？」に対応するラボである。
+
+ボラティリティの予測で利益が増えるのか、増えないなら何に使えるのかを、米国株の98年分とほかの7系列で確かめる。損失と関係していたのは、予測できた分ではなく、予測が外れた分だった。予測に合わせて保有量を変えても、利益が増えるとは言い切れず、はっきり効いたのは引き受けるリスクの量がそろうことだった。
+
+| 項目 | 内容 |
+|---|---|
+| 詳細説明 | [lab_15/README.ja.md](lab_15/README.ja.md) |
+| 英語版 | [lab_15/README.md](lab_15/README.md) |
+| 記事の骨子 | `lab_15/article/article_outline.ja.md` |
+| 実験コード | `lab_15/v01_data_audit.py` から `lab_15/v10_article_numbers.py`。一括実行は `lab_15/run_all.py` |
+| 入力データ | 8系列の日次リターンの元になる価格データ。再配布権を確認できていないため含まない（`lab_15/data/README.md`） |
+| 正本出力 | `lab_15/results/` |
+| 位置づけ | ボラティリティ予測の使い道の教育用の検証。売買戦略の提案ではない |
+
 ## 使い方
 
 英語圏の読者は、各ラボの `README.md` を読む。
@@ -313,6 +330,7 @@ sed -n '1,220p' lab_11/README.md
 sed -n '1,220p' lab_12/README.md
 sed -n '1,220p' lab_13/README.md
 sed -n '1,220p' lab_14/README.md
+sed -n '1,220p' lab_15/README.md
 ```
 
 日本語記事や日本語での作業では、各ラボの `README.ja.md` を読む。
@@ -332,6 +350,7 @@ sed -n '1,220p' lab_11/README.ja.md
 sed -n '1,220p' lab_12/README.ja.md
 sed -n '1,220p' lab_13/README.ja.md
 sed -n '1,220p' lab_14/README.ja.md
+sed -n '1,220p' lab_15/README.ja.md
 ```
 
 実験を再生成する場合も、各ラボREADMEに記載されたコマンドを正本とする。
@@ -444,6 +463,14 @@ python3 lab_14/run_all.py
 
 図・CSV・スクリプトごとのログは `lab_14/results/` に直接出力される。
 
+`lab_15` は、`lab_15/data/` に価格データを置いてから、10本のスクリプトを一括で実行する。価格データがない場合は、人工市場でのコード確認と、数字の照合だけを実行する。
+
+```bash
+python3 lab_15/run_all.py
+```
+
+図・CSV・スクリプトごとのログは `lab_15/results/` に直接出力される。
+
 スクリプトが `--output-dir` や `--outdir` を提供している場合は、既存の正本出力を壊さず試すために一時ディレクトリへ出力する。
 
 ## 管理方針
@@ -453,5 +480,5 @@ python3 lab_14/run_all.py
 - ルート README は索引とラボ一覧に限定する。
 - 実験の詳細、再現コマンド、主要結果、注意点は各 `lab_xxx/README.md` と `lab_xxx/README.ja.md` に書く。
 - コードから再生成できる成果物は、各ラボ内の専用出力ディレクトリにまとめる。
-- 新しい記事・実験を追加する場合は、`lab_15`、`lab_16` のように新しいディレクトリを作る。
+- 新しい記事・実験を追加する場合は、`lab_16`、`lab_17` のように新しいディレクトリを作る。
 - 記事本文に使う数値は、各ラボの正本出力CSV、JSON、Markdownから引用する。
