@@ -1,0 +1,11 @@
+  -> results/usage_fig1_yen.png
+  -> results/usage_fig2_stop.png
+  -> results/usage_fig3_share.png
+  -> results/usage_fig4_options.png
+
+損失の見積もり（米国株、直近ほど重くする平均）
+日数           24700.000000
+1.65倍を超えた割合      0.056316
+2.33倍を超えた割合      0.021579
+20日に1日の倍率        1.732506
+100日に1日の倍率       2.918324

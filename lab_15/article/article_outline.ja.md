@@ -77,7 +77,7 @@
 - 注記：教育目的の検証であり、投資助言や売買の合図ではない。
 
 ## 使う図
-1. 第2章：続くのは変動の大きさだけ `results/article_fig1_persistence.png`
+1. 第2章：続くのは値動きの大きさだけ `results/article_fig1_persistence.png`
 2. 第3章：リターンと関係するのは、予測が外れた分 `results/article_fig2_decompose.png`
 3. 第5章：引き受けるリスクの量 `results/article_fig3_risk.png`
 

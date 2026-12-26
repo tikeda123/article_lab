@@ -1,7 +1,8 @@
 """全検証を実行し、出力を results/log_<名前>.txt に保存する。
 
 段階ごとに並列で実行し、前の段階が失敗したら次へ進まない。
-v01（データ照合）と v02（コード確認）→ v03〜v07（実データ）→ v08（検算）と v09（記事の図）→ v10（数字の照合）。
+v01（データ照合）と v02（コード確認）→ v03〜v07（実データ）→ v08（検算）と v09（図）→ v10（数字の照合）。
+続けて、使い方の実験 v11〜v14 → v15（検算）と v16（図）→ v17（記事の数字とコードの照合）。
 価格データがない場合は、動くスクリプトだけを実行し、正本のログは上書きしない。
 """
 from __future__ import annotations
@@ -18,8 +19,9 @@ from data import FF, FILES
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "results"
 STAGES = [["v01_data_audit", "v02_code_checks"], ["v03_persistence", "v04_decompose", "v06_var"], ["v05_sizing"], ["v07_markets"],
-          ["v08_recalc", "v09_article_figures"], ["v10_article_numbers"]]
-NO_DATA = {"v02_code_checks", "v10_article_numbers"}  # 価格データを使わない
+          ["v08_recalc", "v09_article_figures"], ["v10_article_numbers"],
+          ["v11_forecast_methods", "v12_stop_width", "v13_equal_risk", "v14_options"], ["v15_usage_recalc", "v16_usage_figures"], ["v17_usage_numbers"]]
+NO_DATA = {"v02_code_checks", "v10_article_numbers", "v17_usage_numbers"}  # 価格データがなくても動く
 ALL_DATA = all(p.exists() for p in FILES.values())
 
 

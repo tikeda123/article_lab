@@ -99,4 +99,4 @@ def others() -> list[Series]:
 FILES = {"米国株（市場全体）": FF, "S&P 500": DATA / "sp500_daily.csv", "S&P 500（価格のみ）": DATA / "GSPC.csv",
          "NASDAQ100（QQQ）": DATA / "qqq_1d.csv", "DAX": DATA / "GDAXI.csv", "ビットコイン": DATA / "btc-usd_1d.csv",
          "VIX": DATA / "vix_1d.csv", "ドル円（1時間足）": _fx_file("USDJPY"), "ユーロドル（1時間足）": _fx_file("EURUSD"),
-         "豪ドル米ドル（1時間足）": _fx_file("AUDUSD")}
+         "豪ドル米ドル（1時間足）": _fx_file("AUDUSD"), "ユーロ円（1時間足）": _fx_file("EURJPY")}

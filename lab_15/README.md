@@ -1,10 +1,13 @@
-# lab_15: Volatility Is Predictable, So Why Doesn't It Turn into Profit? — 98 Years of US Stocks and 7 Other Series
+# lab_15: How Do Quant Traders Use Volatility? — 98 Years of US Stocks and Other Markets
 
 日本語: [README.ja.md](README.ja.md)
 
-This lab supports a Japanese Qiita article in preparation, "なぜ、ボラティリティは予測できるのに、利益に直結しないのか？" (Why doesn't predictable volatility lead directly to profit?). The outline is in [article/article_outline.ja.md](article/article_outline.ja.md).
+This lab supports a Japanese Qiita article in preparation, "クオンツトレーダーはボラティリティをどう使うのか ―― 金額ではなく、リスクの量で考える" (How quant traders use volatility: think in amounts of risk, not amounts of money). The manuscript is in [article/article_usage_qiita.ja.md](article/article_usage_qiita.ja.md).
 
-Volatility, the size of price moves, carries over from one period to the next, so it can be forecast. Using 98 years of US stock returns and seven other series, the lab asks whether that forecast adds profit and, if not, what it is good for.
+Volatility, the size of price moves, carries over from one period to the next, so it can be forecast. The lab has two parts.
+
+1. **Does the forecast add profit?** (v01 to v10) Tested on 98 years of US stock returns and seven other series. The first outline, "Why doesn't predictable volatility lead directly to profit?", is kept in [article/article_outline.ja.md](article/article_outline.ja.md).
+2. **What is the forecast good for?** (v11 to v17) Forecasting methods, stop width and position size, allocation across markets, and a comparison with option prices. Hypotheses and thresholds are in [DESIGN_usage.ja.md](DESIGN_usage.ja.md) (Japanese).
 
 This is an educational experiment. It is not investment advice and not a trading signal.
 
@@ -12,18 +15,20 @@ This is an educational experiment. It is not investment advice and not a trading
 
 | Type | Path |
 |---|---|
-| Article outline | `article/article_outline.ja.md` |
+| Article manuscript | `article/article_usage_qiita.ja.md` |
+| First outline | `article/article_outline.ja.md` |
+| Design of the usage experiments | `DESIGN_usage.ja.md` (hypotheses, settings, thresholds, and a record of changes made after seeing results; Japanese) |
 | Shared settings | `common.py` (periods, position rule, cost, random seed, plot style) |
 | Data loader | `data.py` |
 | Calculations | `engine.py` (forecast, positions, P&L, risk), `experiments.py` (experiments 1 to 3) |
-| Scripts | `v01_data_audit.py` through `v10_article_numbers.py` |
+| Scripts | `v01_data_audit.py` through `v17_usage_numbers.py` |
 | Batch runner | `run_all.py` |
 | Input data location | `data/` (price files not included, see [data/README.md](data/README.md)) |
 | Outputs (figures, CSV, logs) | `results/` |
 
 ## Data Dependencies
 
-The main analysis uses daily returns of the whole US stock market from the [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). They include dividends and are in excess of the short-term interest rate (1928 to 2025, 25,700 days). The other series are the S&P 500, NASDAQ-100 (QQQ), DAX, USDJPY, EURUSD, AUDJPY, and Bitcoin.
+The main analysis uses daily returns of the whole US stock market from the [Kenneth R. French Data Library](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html). They include dividends and are in excess of the short-term interest rate (1928 to 2025, 25,700 days). The other series are the S&P 500, NASDAQ-100 (QQQ), DAX, USDJPY, EURUSD, AUDJPY, and Bitcoin. The usage experiments also use the VIX and hourly bars for USDJPY, EURUSD, EURJPY, and AUDUSD.
 
 **The price files are not in this repository, because redistribution rights have not been confirmed.** See [data/README.md](data/README.md) for sources and formats, and `results/v01_sha256.csv` for the SHA-256 of the files used.
 
@@ -36,9 +41,11 @@ python3 -m pip install -r lab_15/requirements.txt
 python3 lab_15/run_all.py
 ```
 
-The full run takes about 35 seconds. Without the price files, the runner executes only the code checks on synthetic markets (v02) and the number check (v10). With only the French Data Library file, it also draws the article figures (v09). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
+The full run takes about 45 seconds. Without the price files, the runner executes only the code checks on synthetic markets (v02) and the number checks (v10, v17). With only the French Data Library file, it also draws the article figures (v09). Japanese chart labels use Hiragino Sans (macOS) or Noto Sans CJK JP (Linux).
 
 ## Fixed Settings
+
+These apply to v01 through v10. The settings for v11 through v14 are in [DESIGN_usage.ja.md](DESIGN_usage.ja.md).
 
 | Item | Rule |
 |---|---|
@@ -68,8 +75,15 @@ The usual formula for testing a correlation is not used, because turbulent perio
 | `v08_recalc.py` | Are the main numbers right? | Five values recomputed in a different way, without `engine.py` | Needed |
 | `v09_article_figures.py` | Article figures | The three figures for the main text | Partly needed |
 | `v10_article_numbers.py` | Are the numbers in the outline and READMEs right? | Checked against the canonical CSVs | Not needed |
+| `v11_forecast_methods.py` | Does a forecast need a sophisticated method? | Errors of recent volatility, a recency-weighted average, and the regression on eight series | Needed |
+| `v12_stop_width.py` | What changes when the stop width follows volatility? | Hourly bars in four FX markets, opening both a long and a short every day | Needed |
+| `v13_equal_risk.py` | Where does the risk sit in an equal-money portfolio? | Share of total variance from QQQ, USDJPY, and Bitcoin | Needed |
+| `v14_options.py` | Is the forecast already in option prices? | S&P 500 volatility compared with the VIX | Needed |
+| `v15_usage_recalc.py` | Are the v11 to v14 numbers right? | 14 values recomputed in a different way | Needed |
+| `v16_usage_figures.py` | Figures for the usage article | Four figures, plus the multipliers for loss estimates | Needed |
+| `v17_usage_numbers.py` | Are the numbers in the article and READMEs right? | Checked against the canonical CSVs; also runs the code printed in the article | Partly needed |
 
-## Current Results
+## Current Results 1: Does the Forecast Add Profit? (v01 to v10)
 
 **Forecasting volatility did not clearly add profit. What it clearly did was even out the amount of risk taken.** The table shows the whole US stock market.
 
@@ -164,6 +178,79 @@ USDJPY and EURUSD are left out of experiment 3, because their volatility stays b
 - When the code was deliberately shown the next day, the look-ahead test caught it 20 times out of 20.
 - Five main values recomputed in a different way all matched.
 
+## Current Results 2: What Is the Forecast Good For? (v11 to v17)
+
+**It was useful for evening out the amount of risk and for spotting concentration. No use that generates profit was found.**
+
+| Experiment | Hypothesis set in advance | Result | Verdict |
+|---|---|---|---|
+| Forecasting method (v11) | The regression beats plain 21-day volatility by less than 0.10 (median of eight series) | The gap is 0.129 | **Not supported** |
+| Stop width (v12) | The gap in stop-out rates between calm and turbulent periods falls to half or less | 0.47 times for USDJPY, 0.68 to 0.75 times for the other three | Supported for USDJPY, **not supported for the other three** |
+| Allocation (v13) | The largest market's share of risk falls by at least 20 points | From 84% to 38% | Supported |
+| Options (v14) | None (a trial calculation had already been seen) | Correlation with the option buyer's approximate P&L: predicted part +0.02, surprise +0.64 | Not judged |
+
+### Forecasting methods (v11)
+
+How much each method cuts the forecast error compared with the average over all past days: 1 means no error, 0 means no gain.
+
+| Method | US stocks | S&P 500 | QQQ | DAX | USDJPY | EURUSD | AUDJPY | Bitcoin | Median |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Past 5 days | +0.44 | −0.01 | +0.59 | +0.05 | −0.15 | −0.08 | −0.52 | −0.26 | −0.05 |
+| Past 21 days | +0.70 | +0.40 | +0.75 | +0.46 | +0.31 | +0.50 | +0.35 | +0.19 | +0.43 |
+| Past 63 days | +0.70 | +0.41 | +0.74 | +0.48 | +0.34 | +0.56 | +0.37 | +0.35 | +0.45 |
+| Past 252 days | +0.64 | +0.22 | +0.66 | +0.30 | +0.14 | +0.41 | +0.28 | +0.28 | +0.29 |
+| Recency-weighted (factor 0.94 a day) | +0.73 | +0.48 | +0.77 | +0.53 | +0.44 | +0.57 | +0.39 | +0.32 | +0.51 |
+| Regression | +0.75 | +0.53 | +0.79 | +0.58 | +0.45 | +0.59 | +0.49 | +0.42 | +0.56 |
+
+For sizing a US stock position, however, the choice of method makes little difference (`results/v11_sizing_by_method.csv`).
+
+### Stop width and position size (v12)
+
+![](results/usage_fig2_stop.png)
+
+Results at the settings fixed in advance (2010 to 2026). Each cell is the share of trades stopped out, calm period → turbulent period.
+
+| Market | Same width every day | Width follows the past 21 days | Ratio of the gaps |
+|---|---:|---:|---:|
+| USDJPY | 16% → 40% | 38% → 26% | 0.47 |
+| EURUSD | 15% → 31% | 38% → 27% | 0.68 |
+| EURJPY | 14% → 30% | 39% → 27% | 0.75 |
+| AUDUSD | 19% → 34% | 38% → 27% | 0.73 |
+
+Following the past 21 days reversed the gap, so other forecasts were compared as well. **This analysis was added after seeing the first results and does not confirm a hypothesis.** The numbers are turbulent minus calm, in points, on the same days from 2013 to 2026.
+
+| Width based on | USDJPY | EURUSD | EURJPY | AUDUSD |
+|---|---:|---:|---:|---:|
+| Same width every day | +28 | +18 | +16 | +16 |
+| Past 21 days | −10 | −12 | −13 | −13 |
+| Recency-weighted (factor 0.94 a day) | −7 | −9 | −9 | −10 |
+| Regression | +7 | −3 | +0 | −2 |
+
+The average P&L per trade was close to zero for every width.
+
+### Allocation across markets (v13)
+
+![](results/usage_fig3_share.png)
+
+| Market | Equal money: share of risk | Scaled by volatility: share of risk | Scaled by volatility: average weight |
+|---|---:|---:|---:|
+| NASDAQ-100 (QQQ) | 14% | 35% | 29% |
+| USDJPY | 2% | 27% | 62% |
+| Bitcoin | 84% | 38% | 10% |
+
+The average return also fell, from +33.8% to +14.7% a year. Divided by volatility, both come to about 1.3.
+
+### Comparison with option prices (v14)
+
+![](results/usage_fig4_options.png)
+
+Share of the next 21 days' volatility explained: own forecast 51%, VIX 59%, both 59%. What past prices can tell was almost entirely in the VIX already.
+
+### Checks (v15, v17)
+
+- The 14 main values from v11 to v14, recomputed in a different way, all matched.
+- The code printed in the article matched a plain day-by-day calculation.
+
 ## Caveats
 
 1. **The difference from constant holding only just includes zero.** With 10-day volatility, or with zero cost, the lower end is slightly above zero, and the same holds for the NASDAQ-100. Picking only the good settings would not justify a claim of beating the benchmark. On synthetic markets this 95% interval contained the true value 93% of the time, so it is slightly too narrow.
@@ -175,9 +262,13 @@ USDJPY and EURUSD are left out of experiment 3, because their volatility stays b
 7. **For the S&P 500, even the recency-weighted VaR was breached on 1.40% of days, which does not fit the expected 1%.**
 8. **The US results are not a test on untouched data.** The settings and the 30% threshold were chosen after preliminary calculations on US stocks.
 9. **Some things are simplified.** Position weights are treated as constant between trades, no cost is charged to constant holding, FX returns exclude interest differentials, and QQQ excludes dividends.
+10. **The gain from volatility-based stops is not settled.** The method fixed in advance missed its threshold in three of four markets. The regression-based width still needs a test on other data.
+11. **The returns in the allocation test are not a guide.** Bitcoin was chosen with hindsight, after a large rise, and no costs are charged.
+12. **The option P&L is approximate.** It assumes trading at the level of the VIX, without costs, which is not a price anyone can trade.
 
 ## Next Steps
 
 1. Check the main results on a long S&P 500 series starting in 1928.
 2. Check them on a long stock index from outside the US whose publication terms can be confirmed.
 3. Add interest differentials to the FX series.
+4. Test the regression-based stop width on a market or period not used here.

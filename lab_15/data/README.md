@@ -17,7 +17,7 @@ Set `LAB15_DATA_DIR` to read them from another folder.
 | `qqq_1d.csv` | NASDAQ100（QQQ） | Yahoo Finance `QQQ` | 同上 / same |
 | `btc-usd_1d.csv` | ビットコイン / Bitcoin | Yahoo Finance `BTC-USD` | 同上 / same |
 | `vix_1d.csv` | VIX | Yahoo Finance `^VIX` | 同上 / same |
-| `USDJPY60.csv`, `EURUSD60.csv`, `AUDUSD60.csv` | 為替の1時間足 / hourly FX bars | [lab_14](../../lab_14/data/README.md) と同じファイル。ここになければ `lab_14/data/` を読む / Same files as lab_14, read from `lab_14/data/` if absent here | lab_14 と同じ / as in lab_14 |
+| `USDJPY60.csv`, `EURUSD60.csv`, `AUDUSD60.csv`, `EURJPY60.csv` | 為替の1時間足 / hourly FX bars | [lab_14](../../lab_14/data/README.md) と同じファイル。ここになければ `lab_14/data/` を読む / Same files as lab_14, read from `lab_14/data/` if absent here | lab_14 と同じ / as in lab_14 |
 | `jpy=x_1d.csv`, `eurusd=x_1d.csv`, `audjpy=x_1d.csv` | 為替の日足（照合だけ。なくてもよい） / daily FX, optional, audit only | Yahoo Finance | 1列目が日付 / date first, `close` |
 
 `sp500_daily.csv` は、1988年以降は `^SP500TR` の日次リターン、それより前は `^GSPC` の日次リターンにShillerの月次配当の日割りを足したもの。どちらも、FREDの `DTB3`（3か月物の米国債利回り）の日割り（÷252）を引いて `exret` とする。
