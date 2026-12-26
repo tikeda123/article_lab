@@ -71,7 +71,7 @@ z, f = 100 * z, 100 * f
 fig, ax = plt.subplots(figsize=(11, 5))
 ax.plot(d, f, color=c.C_ORANGE, lw=1.8, label="固定保有")
 ax.plot(d, z, color=c.C_BLUE, lw=1.8, label="予測に応じて保有量を変える")
-ax.set(ylabel="直近1年の値動きの大きさ（年率%）", ylim=(0, 46), xlim=(d[0], d[-1]))
+ax.set(ylabel="資産の増減の大きさ（直近1年、年率%）", ylim=(0, 46), xlim=(d[0], d[-1]))
 for when, text in (("1932", "大恐慌"), ("1987", "1987年の急落"), ("2009", "金融危機"), ("2020", "コロナ")):
     s = pd.Series(f, d)[when: str(int(when) + 1)]
     ax.annotate(text, (s.idxmax(), max(s.max(), pd.Series(z, d)[s.idxmax()])), xytext=(0, 7), textcoords="offset points",
@@ -79,5 +79,5 @@ for when, text in (("1932", "大恐慌"), ("1987", "1987年の急落"), ("2009",
 ax.set_title(f"固定保有は{f.min():.0f}〜{f.max():.0f}%、保有量を変えると{z.min():.0f}〜{z.max():.0f}%")
 ax.grid(True, axis="y")
 ax.legend(frameon=False, loc="upper center", ncols=2, labelcolor=c.C_INK)
-note(fig, "固定保有は、全期間の値動きの大きさが同じになる比率にそろえた。直近252営業日で計算。", -0.02)
+note(fig, "固定保有は、全期間で見た資産の増減の大きさが同じになる比率にした。直近252営業日で計算。", -0.02)
 c.save(fig, "article_fig3_risk.png")

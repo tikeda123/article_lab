@@ -80,7 +80,7 @@ The usual formula for testing a correlation is not used, because turbulent perio
 | `v13_equal_risk.py` | Where does the risk sit in an equal-money portfolio? | Share of total variance from QQQ, USDJPY, and Bitcoin | Needed |
 | `v14_options.py` | Is the forecast already in option prices? | S&P 500 volatility compared with the VIX | Needed |
 | `v15_usage_recalc.py` | Are the v11 to v14 numbers right? | 14 values recomputed in a different way | Needed |
-| `v16_usage_figures.py` | Figures on the uses | Four figures for the article and the README, plus the multipliers for loss estimates | Needed |
+| `v16_usage_figures.py` | Figures on the uses | Five figures for the article and the README, plus the multipliers for loss estimates | Needed |
 | `v17_usage_numbers.py` | Are the numbers in the article and READMEs right? | Checked against the canonical CSVs; also runs the code printed in the article | Partly needed |
 
 ## Current Results 1: Does the Forecast Add Profit? (v01 to v10)

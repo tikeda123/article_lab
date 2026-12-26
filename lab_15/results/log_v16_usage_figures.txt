@@ -1,6 +1,7 @@
   -> results/usage_fig1_yen.png
   -> results/usage_fig2_stop.png
   -> results/usage_fig3_share.png
+  -> results/usage_fig5_example.png
   -> results/usage_fig4_options.png
 
 損失の見積もり（米国株、直近ほど重くする平均）
