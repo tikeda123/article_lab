@@ -203,6 +203,28 @@ for k in day:
         e |= {f"{name}からの下落 最高額の日": top.date(), f"{name}からの下落 底の日": low.date(), f"{name}からの下落 戻った日": back.date(), f"{name}からの下落 年数": (back - top).days / 365.25}
     rows.append(e)
 pd.DataFrame(rows).to_csv(c.OUT / "v16_recover.csv", index=False)
+# 図9：なぜMaxDDを小さくしたいのか。2007年の最高額のときに100万円だった資産が、元の額に戻るまで
+e = rows[-1]  # 株100%のまま
+top, low, back = (pd.Timestamp(e[f"2007年からの下落 {k}"]) for k in ("最高額の日", "底の日", "戻った日"))
+v = 100 * asset[ALL] / asset[ALL][top]
+s = v["2006-10":"2012-09"]
+assert s.idxmin() == low
+fig, ax = plt.subplots(figsize=(11, 5))
+ax.axvspan(top, back, color="#f3f2ee", lw=0)
+ax.axhline(100, color=c.C_GRAY, lw=1.2, ls=(0, (5, 4)))
+ax.plot(s.index, s, color=c.C_BLUE, lw=1.6)
+for d, text, off, ha, va in ((top, f"{top.year}年{top.month}月\n100万円", (0, 9), "center", "bottom"), (low, f"{low.year}年{low.month}月　約{v[low]:.0f}万円", (0, -11), "center", "top"), (back, f"{back.year}年{back.month}月\nやっと元の額", (0, 9), "center", "bottom")):
+    ax.plot(d, v[d], "o", ms=9, color=c.C_BLUE, mec="white", mew=1.5, zorder=5)
+    ax.annotate(text, (d, v[d]), xytext=off, textcoords="offset points", ha=ha, va=va, color=c.C_INK, fontsize=13, fontweight="bold", linespacing=1.4)
+ax.annotate("", (low, 33), (top, 33), arrowprops={"arrowstyle": "<->", "color": c.C_GRAY, "lw": 1.2})
+ax.annotate("", (back, 33), (low, 33), arrowprops={"arrowstyle": "<->", "color": c.C_GRAY, "lw": 1.2})
+ax.text(top + (low - top) / 2, 31, f"{(low - top).days / 365.25:.1f}年で半分以下に", ha="center", va="top", color=c.C_INK, fontsize=12.5)
+ax.text(low + (back - low) / 2, 31, f"戻るまで、さらに{(back - low).days / 365.25:.1f}年", ha="center", va="top", color=c.C_INK, fontsize=12.5)
+ax.set(ylim=(22, 122), xlim=(s.index[0], s.index[-1]), ylabel="資産（万円）")
+ax.set_title("100万円だった資産は半分以下になり、戻るまで約4年半かかった".replace("約4年半", f"約{(back - top).days / 365.25:.1f}年"))
+ax.grid(True, axis="y")
+note(fig, "米国株を100%持ち続けた場合。配当を含み、税金、物価の上昇、為替は考えていない。\nデータ：Kenneth R. French Data Library（米国株の市場全体）", -0.01)
+c.save(fig, "usage_dd_2007.png")
 held = pd.Series(w[first + 2:, 0], days)
 top, low = asset[ADJ]["2000":"2002"].idxmax(), fall[ADJ]["2000":"2003"].idxmin()
 pd.DataFrame([{"リターン相関": link["リターン相関"], "リターン相関 偶然の下": link["リターン範囲"][0], "リターン相関 偶然の上": link["リターン範囲"][1], "ボラ相関": link["ボラ相関"], "期間数": link["期間数"],

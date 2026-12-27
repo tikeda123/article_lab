@@ -64,7 +64,7 @@ def stop_width() -> dict:
 
 
 def equal_risk() -> dict:
-    """3市場のリスクの割合。金額（口数）を1日ずつ動かして計算する。"""
+    """3市場のリスクの割合とMaxDD。金額（口数）を1日ずつ動かして計算する。"""
     px = {}
     for k, f in (("qqq", "qqq_1d.csv"), ("btc", "btc-usd_1d.csv")):
         d = pd.read_csv(DATA / f)
@@ -83,11 +83,14 @@ def equal_risk() -> dict:
     ans = {}
     for how in ("同じ金額", "予測に合わせる"):
         money, target, gains = None, None, []
+        top, low = 1.0, 0.0
         for t in range(252, len(R)):
             if money is not None:
                 total = money.sum()
                 gains.append(money * R[t] / total)
                 money = money * (1 + R[t])
+                top = max(top, money.sum())
+                low = min(low, money.sum() / top - 1)
             if target is not None:
                 money, target = target * (1.0 if money is None else money.sum()), None
             if (t - 252) % 21 == 0:
@@ -96,6 +99,7 @@ def equal_risk() -> dict:
         G = np.array(gains)
         tot = G.sum(axis=1)
         ans[how] = ((G - G.mean(axis=0)) * (tot - tot.mean())[:, None]).sum(axis=0) / ((tot - tot.mean()) ** 2).sum()
+        ans[how, "MaxDD"] = low
     return ans
 
 
@@ -144,6 +148,7 @@ if __name__ == "__main__":
     for h in ("同じ金額", "予測に合わせる"):
         for i, name in enumerate(m[m["持ち方"] == h]["市場"]):
             out.append(c.judge(f"v13 {h}・{name}の割合", e[h][i] - m[m["持ち方"] == h]["リスクの割合"].iloc[i], -tol, tol, "+.1e"))
+        out.append(c.judge(f"v13 {h}・MaxDD", e[h, "MaxDD"] - m[m["持ち方"] == h]["MaxDD"].iloc[0], -tol, tol, "+.1e"))
     out += [c.judge("v14 買い手と予測できた分", o["予測"] - d15["買い手と予測できた分"], -tol, tol, "+.1e"), c.judge("v14 買い手と外れた分", o["外れ"] - d15["買い手と外れた分"], -tol, tol, "+.1e"),
             c.judge("v14 売り手の平均", o["売り手"] - d15["売り手の平均"], -tol, tol, "+.1e")]
     pd.DataFrame(out).to_csv(c.OUT / "v15_usage_recalc.csv", index=False)

@@ -79,8 +79,8 @@ The usual formula for testing a correlation is not used, because turbulent perio
 | `v12_stop_width.py` | What changes when the stop width follows volatility? | Hourly bars in four FX markets, opening both a long and a short every day | Needed |
 | `v13_equal_risk.py` | Where does the risk sit in an equal-money portfolio? | Share of total variance from QQQ, USDJPY, and Bitcoin | Needed |
 | `v14_options.py` | Is the forecast already in option prices? | S&P 500 volatility compared with the VIX | Needed |
-| `v15_usage_recalc.py` | Are the v11 to v14 numbers right? | 14 values recomputed in a different way | Needed |
-| `v16_usage_figures.py` | Figures on the uses | Seven figures for the article, one for the README only (options), plus the multipliers for loss estimates | Needed |
+| `v15_usage_recalc.py` | Are the v11 to v14 numbers right? | 16 values recomputed in a different way | Needed |
+| `v16_usage_figures.py` | Figures on the uses | Seven figures for the article, two for the README only (stop width, options), plus the multipliers for loss estimates | Needed |
 | `v17_usage_numbers.py` | Are the numbers in the article and READMEs right? | Checked against the canonical CSVs; the numbers behind the 1990 figures are recomputed in a different way | Partly needed |
 
 ## Current Results 1: Does the Forecast Add Profit? (v01 to v10)
@@ -262,7 +262,7 @@ The average P&L per trade was close to zero for every width.
 | USDJPY | 2% | 27% | 62% |
 | Bitcoin | 84% | 38% | 10% |
 
-The average return also fell, from +33.8% to +14.7% a year. Divided by volatility, both come to about 1.3.
+MaxDD fell from −41% to −15% (added after seeing the results; −14% to −16% with the other three-market settings). The average return also fell, from +33.8% to +14.7% a year. Divided by volatility, both come to about 1.3.
 
 ### Comparison with option prices (v14)
 
@@ -272,7 +272,7 @@ Share of the next 21 days' volatility explained: own forecast 51%, VIX 59%, both
 
 ### Checks (v15, v17)
 
-- The 14 main values from v11 to v14, recomputed in a different way, all matched.
+- The 16 main values from v11 to v14, recomputed in a different way, all matched.
 - For the results from 1990, 61 values (asset growth, MaxDD, days with large moves, years to recover, Sharpe ratios, correlations and others) were recomputed day by day without `engine.py`, and all matched.
 
 ## Caveats

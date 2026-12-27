@@ -1,4 +1,4 @@
-"""v17: 「使い方」の記事とREADMEの数字を results/ のCSVと照合し、図1と図5の数字を別の書き方で計算し直す。
+"""v17: 「使い方」の記事とREADMEの数字を results/ のCSVと照合し、図2と図6の数字を別の書き方で計算し直す。
 
 計算し直す部分だけは、French Data Library のファイルを使う。ない場合は飛ばす。
 """
@@ -38,7 +38,7 @@ assert new["リターン相関 偶然の下"] < new["リターン相関"] < new[
 for name in ("小さい", "中くらい", "大きい"):
     add(f"予測の群 {name}", f"| {name} | {pct(new[f'予測 {name}'], 1, '+')} |")
 add("1928年からの相関", f"リターンが{num(v3['リターン相関'])}、値動きの大きさが{num(v3['ボラ相関'], 2, '+')}でした")
-add("図2の最小と最大", f"静かな時期は約{yen['最小']:.2f}万円、最も荒れた時期は約{yen['最大']:.1f}万円")
+add("図3の最小と最大", f"静かな時期は約{yen['最小']:.2f}万円、最も荒れた時期は約{yen['最大']:.1f}万円")
 assert 20 < yen["最大"] / yen["最小"] < 30 and str(yen["最小の日"]) > "1990"
 # 1 持つ量
 add("年率15%の1日分", f"1日ではおよそ{15 / 252**0.5:.1f}%")
@@ -63,7 +63,13 @@ ra, _, rb = (x for _, x in rec.iterrows())
 up = "MaxDDから戻すのに必要な上昇"
 for v in (10, 30, 50, 80):
     add(f"戻すのに必要な上昇 −{v}%", f"| −{v}% | +{100 * v / (100 - v):.0f}% |")
-add("2007年からの下落", f"資産が{-100 * full['2007〜2009年の下落幅']:.0f}%減り、元の額に戻るまで約{rb['2007年からの下落 年数']:.1f}年")
+top, low, back = (pd.Timestamp(rb[f"2007年からの下落 {k}"]) for k in ("最高額の日", "底の日", "戻った日"))
+left = 100 * (1 + full["2007〜2009年の下落幅"])
+add("図1 底まで", f"{top.year}年{top.month}月に100万円だった資産は、{low.year}年{low.month}月に約{left:.0f}万円まで減りました")
+add("図1 残った額", f"残った約{left:.0f}万円が2倍以上に増えなければ")
+assert 2 < 100 / left < 2.5
+add("図1 戻った月", f"実際に戻ったのは{back.year}年{back.month}月で、底から約{(back - low).days / 365.25:.0f}年後")
+add("図1 戻るまで", f"最高額から数えると約{rb['2007年からの下落 年数']:.1f}年")
 add("戻すのに必要な上昇の変化", f"必要な上昇も、{pct(rb[up], 0, '+')}から{pct(ra[up], 0, '+')}に下がります")
 add("複利で削られる分", f"年{pct(-rb['複利の目減り'], 1)}から{pct(-ra['複利の目減り'], 1)}に減りました")
 add("平均の利益の変化", f"年{pct(rb['平均の利益'], 1)}から{pct(ra['平均の利益'], 1)}に減りました")
@@ -80,7 +86,7 @@ for when, col, at in (("2002年10月（ITバブル崩壊）", "2000〜2003年の
 add("ITバブル崩壊の比率", f"株の比率は平均{pct(new['ITバブルの平均比率'])}で、あまり減って")
 add("固定保有の比率", f"固定保有の{pct(new['固定の比率'])}は、全期間の増減の大きさが同じになるように")
 add("1997年の急落の日の比率", f"1997年10月27日の急落の日、株の比率は{pct(new['1997年10月27日の比率'])}のまま")
-# 1のまとめの表
+# 1の効果の表
 man = lambda x: f"約{round(x['100万円が（万円）'], -1):,.0f}万円"
 assert main["最大÷最小 調整"] <= (1 - c.RISK_CUT) * main["最大÷最小 固定"]  # 計算の前に決めた「効果が出た」の基準
 assert main["区間下"] < 0 < main["区間上"] and adj["シャープ"] > fix["シャープ"]  # 「偶然かもしれない」「増えるとは言えない」
@@ -92,15 +98,16 @@ assert 2 * ta["3%超減った日"] < tb["3%超減った日"]  # 半分以下
 assert tf["3%超減った日"] - ta["3%超減った日"] < tf["3%超増えた日"] - ta["3%超増えた日"]
 assert all(ta[f"{v}%超{k}日"] < tb[f"{v}%超{k}日"] for v in (2, 3, 4, 5) for k in ("減った", "増えた"))
 assert round(ta["日数"], -3) == 9000 and str(ta["最も減った日"]) == "1997-10-27"
-add("まとめの表 極端に減った日", f"株100%のままの{tb['3%超減った日']}日から、{ta['3%超減った日']}日に減った")
-add("冒頭 持ち続けた場合", f"資産が最高額から{-100 * full['最大の下落幅']:.0f}%減った時期")
+add("効果の表 極端に減った日", f"（1日に3%を超えて減った日） | {tb['3%超減った日']}日 | {ta['3%超減った日']}日 |")
+add("冒頭 持ち続けた場合", f"100万円だった資産が約{left:.0f}万円まで減り、元の額に戻るまで約{rb['2007年からの下落 年数']:.1f}年かかった時期")
 assert abs(full["最大の下落幅"] - full["2007〜2009年の下落幅"]) < 1e-12  # 最大の下落は2007年からのもの
-add("冒頭 戻るまで", f"元の額に戻るまで約{rb['2007年からの下落 年数']:.1f}年かかり、")
-add("冒頭 MaxDDの変化", f"MaxDDは、持ち続けた場合の{pct(full['最大の下落幅'])}から{pct(adj['最大の下落幅'])}に小さく")
+add("冒頭 MaxDDの変化", f"MaxDDは{pct(full['最大の下落幅'])}から{pct(adj['最大の下落幅'])}に、1日に3%を超えて減った日は{tb['3%超減った日']}日から{ta['3%超減った日']}日に")
 add("最も減った日", f"資産は{-100 * ta['最も減った日の損益']:.1f}%減り、約{main['年数']:.0f}年で最も大きく減った日")
-add("まとめの表 MaxDD", f"株100%のままの{pct(full['最大の下落幅'])}に対して、{pct(adj['最大の下落幅'])}。元に戻すのに必要な上昇は、{pct(rb[up], 0, '+')}から{pct(ra[up], 0, '+')}に下がった |")
-add("まとめの表 シャープレシオ", f"固定保有の{num(fix['シャープ'])}に対して、{num(adj['シャープ'])} |")
-add("まとめの表 利益", f"100万円が{man(adj)}。株100%のままなら{man(full)} |")
+add("効果の表 MaxDD", f"| **MaxDDを小さくする** | {pct(full['最大の下落幅'])} | {pct(adj['最大の下落幅'])} |")
+add("効果の表 戻るまで", f"（2007年からの下落） | {rb['2007年からの下落 年数']:.1f}年 | {ra['2007年からの下落 年数']:.1f}年 |")
+add("効果の表 2000年から", f"2000年からの下落では、{rb['2000年からの下落 年数']:.1f}年が{ra['2000年からの下落 年数']:.1f}年に")
+add("効果の表 シャープレシオ", f"を上げる | {num(full['シャープ'])} | {num(adj['シャープ'])} |")
+add("効果の表 利益", f"（1990年の100万円が） | {man(full)} | {man(adj)} |")
 # 2 配分
 g = v13[v13["設定"] == "主：3市場、直近63日"]
 SAME, RISK = (g[g["持ち方"] == k].set_index("市場") for k in ("同じ金額", "予測に合わせる"))
@@ -110,22 +117,17 @@ add("平均の配分", f"QQQが{pct(RISK.loc[Q, '平均比率'])}、ドル円が
 add("配分後のリスク", "資産の増減に占める割合は" + "、".join(pct(RISK.loc[k, "リスクの割合"]) for k in (Q, U, T)) + "となり、3分の1ずつに近づきました")
 add("配分のリターン", f"年{pct(SAME['全体の年率平均'].iloc[0], 1, '+')}から{pct(RISK['全体の年率平均'].iloc[0], 1, '+')}に下がって")
 assert all(round(x["全体の年率平均"].iloc[0] / x["全体の年率ボラ"].iloc[0], 1) == 1.3 for x in (SAME, RISK))
+add("配分のMaxDD", f"MaxDDは、{pct(SAME['MaxDD'].iloc[0])}から{pct(RISK['MaxDD'].iloc[0])}に小さく")
+o = v13[v13["設定"].str.startswith("3市場") & (v13["持ち方"] == "予測に合わせる")]["MaxDD"]
+add("配分のMaxDD ほかの設定", f"{pct(o.max())[:-1]}〜{pct(o.min())}でした")
 add("判定の表 配分", f"当たった（{pct(SAME['リスクの割合'].max())}から{pct(RISK['リスクの割合'].max())}）")
-# 3 損切り
-for d in (0.4, 0.8):
-    width = d * 5**0.5
-    add(f"数量の例 {d}%", f"| {d}% | {width:.2f}% | 約{100 / width:.0f}万円 |")
-e = ex.iloc[0]
-add("損切り 同じ幅", f"静かな時期が{pct(e['固定 当たり 静か'])}、荒れた時期が{pct(e['固定 当たり 荒れ'])}でした")
-add("損切り 直近21日", f"静かな時期が{pct(e['予測 当たり 静か'])}、荒れた時期が{pct(e['予測 当たり 荒れ'])}です")
+# 損切り幅（記事では結果を1文だけ書く。くわしい結果はREADMEにある）
 p = v12[v12["設定"] == "主な設定"].set_index("市場")
 q = p["予測 差の大きさの比"]
 assert q.iloc[0] <= 0.5 < q.iloc[1:].min()
-add("判定の表 損切り", f"ドル円は当たり（{q.iloc[0]:.2f}倍）、ほかの3市場は外れた（{q.iloc[1:].min():.2f}〜{q.iloc[1:].max():.2f}倍）")
-h = 100 * ex["回帰 差"].abs()
-add("回帰の偏り", f"ドル円で{h.iloc[0]:.0f}ポイント、ほかの3市場で{np.ceil(h.iloc[1:].max()):.0f}ポイント以内")
+add("損切り幅の予想", f"{len(q)}市場のうち{int((q > 0.5).sum())}市場で外れました")
 assert max(ex[f"{k} 損益"].abs().max() for k in ("固定", "予測", "回帰")) < 0.0003  # 平均損益はほぼゼロ
-assert str(e["開始"])[:4] == "2013"
+assert str(ex["開始"].iloc[0])[:4] == "2013"
 # 限界と条件
 add("予測より荒れた期間", f"平均リターンは{pct(new['予測より荒れた'], 1)}でした")
 assert pct(main["最大下落 固定"]) == pct(main["最大下落 調整"])
@@ -148,6 +150,8 @@ for doc in (JA, EN):
     for m in (Q, U, T):
         add(f"配分 {m}", f"| {pct(SAME.loc[m, 'リスクの割合'])} | {pct(RISK.loc[m, 'リスクの割合'])} | {pct(RISK.loc[m, '平均比率'])} |", doc)
     add("配分 リターン", f"{pct(SAME['全体の年率平均'].iloc[0], 1, '+')}{' から ' if ja else ' to '}{pct(RISK['全体の年率平均'].iloc[0], 1, '+')}", doc)
+    dd = [pct(x["MaxDD"].iloc[0]) for x in (SAME, RISK)] + [pct(o.max()), pct(o.min())]
+    add("配分 MaxDD", "同じ金額ずつの {} に対して {} だった（結果を見た後に加えた計算。3市場のほかの設定では {} 〜 {}）".format(*dd) if ja else "from {} to {} (added after seeing the results; {} to {} with the other three-market settings)".format(*dd), doc)
     add("オプション 予測できた分", num(v14["買い手と予測できた分"], 2, "+"), doc)
     add("オプション 外れた分", num(v14["買い手と外れた分"], 2, "+"), doc)
     add("オプション 説明力", f"{pct(v14['R2 予測'])}{'、VIX ' if ja else ', VIX '}{pct(v14['R2 VIX'])}{'、両方 ' if ja else ', both '}{pct(v14['R2 両方'])}", doc)
@@ -170,11 +174,11 @@ t.to_csv(c.OUT / "v17_usage_numbers.csv", index=False)
 print(f"\n{int(t['一致'].sum())}/{len(t)} 項目が一致")
 good = bool(t["一致"].all())
 
-# 図1と図5の数字を、engine.py を使わない v08 の1日ずつの計算から求め直す
+# 図2と図6の数字を、engine.py を使わない v08 の1日ずつの計算から求め直す
 from data import FF, us_market  # noqa: E402
 
 if not FF.exists():
-    print("価格データがないため、図1と図5の計算し直しは飛ばす")
+    print("価格データがないため、図2と図6の計算し直しは飛ばす")
     raise SystemExit(0 if good else 1)
 
 from v08_recalc import forecast_and_sizing  # noqa: E402
@@ -229,5 +233,5 @@ block = [r90[k:k + 21] for k in range(0, len(r90) - 20, 21)]
 total, size = [sum(b) for b in block], [np.log(sum(x * x for x in b) / 21) / 2 for b in block]
 diff += [np.corrcoef(total[:-1], total[1:])[0, 1] - new["リターン相関"], np.corrcoef(size[:-1], size[1:])[0, 1] - new["ボラ相関"]]
 ok2 = max(abs(x) for x in diff) < 1e-6
-print(f"図1と図5の数字：{'[OK ]' if ok2 else '[NG ]'} 1日ずつの計算との差は最大 {max(abs(x) for x in diff):.0e}（{len(diff)}項目）")
+print(f"図2と図6の数字：{'[OK ]' if ok2 else '[NG ]'} 1日ずつの計算との差は最大 {max(abs(x) for x in diff):.0e}（{len(diff)}項目）")
 raise SystemExit(0 if ok2 and good else 1)
