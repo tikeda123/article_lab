@@ -1,8 +1,8 @@
-# lab_15: How Do Quant Traders Use Volatility? — 98 Years of US Stocks and Other Markets
+# lab_15: How to Use Volatility — 98 Years of US Stocks and Other Markets
 
 日本語: [README.ja.md](README.ja.md)
 
-This lab supports a Japanese Qiita article in preparation, "クオンツトレーダーはボラティリティをどう使うのか ―― 金額ではなく、リスクの量で考える" (How quant traders use volatility: think in amounts of risk, not amounts of money). The manuscript is in [article/article_usage_qiita.ja.md](article/article_usage_qiita.ja.md).
+This lab supports a Japanese Qiita article in preparation, "ボラティリティをどう使うのか ―― なぜMaxDDを下げる必要があるのか" (How to use volatility, and why drawdowns need to be smaller). The manuscript is in [article/article_usage_qiita.ja.md](article/article_usage_qiita.ja.md).
 
 Volatility, the size of price moves, carries over from one period to the next, so it can be forecast. The lab has two parts.
 

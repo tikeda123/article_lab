@@ -1,8 +1,8 @@
-# lab_15: クオンツトレーダーはボラティリティをどう使うのか ― 米国株98年分とほかの市場での検証
+# lab_15: ボラティリティをどう使うのか ― 米国株98年分とほかの市場での検証
 
 English: [README.md](README.md)
 
-このラボは、準備中のQiita記事「クオンツトレーダーはボラティリティをどう使うのか ―― 金額ではなく、リスクの量で考える」に対応する検証パッケージである。原稿は [article/article_usage_qiita.ja.md](article/article_usage_qiita.ja.md) にある。
+このラボは、準備中のQiita記事「ボラティリティをどう使うのか ―― なぜMaxDDを下げる必要があるのか」に対応する検証パッケージである。原稿は [article/article_usage_qiita.ja.md](article/article_usage_qiita.ja.md) にある。
 
 ボラティリティ（値動きの大きさ）は、次の期間にも続くので予測できる。検証は2つに分かれる。
 
