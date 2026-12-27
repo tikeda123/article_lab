@@ -6,6 +6,11 @@
   -> results/usage_fig7_risk.png
   -> results/usage_growth_1990.png
   -> results/usage_dd_2007.png
+  -> results/usage_recovery.png
+  -> results/usage_tails.png
+  -> results/usage_two_falls.png
+  -> results/usage_money_risk.png
+  -> results/usage_header.png
   -> results/usage_fig4_options.png
 
 損失の見積もり（米国株、直近ほど重くする平均）

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -225,6 +226,117 @@ ax.set_title("100万円だった資産は半分以下になり、戻るまで約
 ax.grid(True, axis="y")
 note(fig, "米国株を100%持ち続けた場合。配当を含み、税金、物価の上昇、為替は考えていない。\nデータ：Kenneth R. French Data Library（米国株の市場全体）", -0.01)
 c.save(fig, "usage_dd_2007.png")
+C_ALL = "#a09f98"
+ROWS = ((ADJ, c.C_BLUE), (FIX, c.C_ORANGE), (ALL, C_ALL))
+
+# 図10：減った割合と、元に戻すのに必要な上昇
+fig, ax = plt.subplots(figsize=(11, 3.9))
+for y, v in enumerate((80, 50, 30, 10)):
+    need = 100 * v / (100 - v)
+    ax.barh(y, -v, height=0.56, color=C_ALL)
+    ax.barh(y, need, height=0.56, color=c.C_BLUE)
+    ax.text(-v - 6, y, f"−{v}%", ha="right", va="center", color=c.C_INK, fontsize=14)
+    ax.text(need + 6, y, f"+{need:.0f}%", ha="left", va="center", color=c.C_INK, fontweight="bold", fontsize=15)
+ax.axvline(0, color=c.C_GRAY, lw=1)
+ax.text(-8, 3.55, "資産が減った割合", ha="right", va="bottom", color=c.C_GRAY, fontsize=12.5)
+ax.text(8, 3.55, "元に戻すのに必要な上昇", ha="left", va="bottom", color=c.C_GRAY, fontsize=12.5)
+ax.set(xlim=(-125, 450), ylim=(-0.45, 3.95))
+fig.suptitle("大きく減るほど、元に戻すのは急に難しくなる", x=0.01, ha="left", y=1.0, fontsize=16, fontweight="bold")
+ax.set_axis_off()
+note(fig, "必要な上昇 ＝ 減った割合 ÷（1 − 減った割合）。", 0.07)
+c.save(fig, "usage_recovery.png")
+
+# 図11：1日に3%を超えて動いた日の数
+fig, ax = plt.subplots(figsize=(11, 3.7))
+for y, (k, col) in zip((2, 1, 0), ROWS):
+    down, rise = int((day[k] < -0.03).sum()), int((day[k] > 0.03).sum())
+    ax.barh(y, -down, height=0.56, color=col)
+    ax.barh(y, rise, height=0.56, color=col)
+    ax.text(-down - 2, y, f"{down}日", ha="right", va="center", color=c.C_INK, fontweight="bold", fontsize=15)
+    ax.text(rise + 2, y, f"{rise}日", ha="left", va="center", color=c.C_INK, fontweight="bold", fontsize=15)
+ax.axvline(0, color="white", lw=2)
+ax.text(-3, 2.5, "3%を超えて減った日", ha="right", va="bottom", color=c.C_GRAY, fontsize=12.5)
+ax.text(3, 2.5, "3%を超えて増えた日", ha="left", va="bottom", color=c.C_GRAY, fontsize=12.5)
+ax.set_yticks((2, 1, 0), (ADJ, FIX, ALL))
+ax.set_xticks([])
+ax.set(xlim=(-138, 125), ylim=(-0.4, 2.95))
+ax.spines[["left", "bottom"]].set_visible(False)
+ax.tick_params(axis="y", length=0, labelcolor=c.C_INK)
+fig.suptitle("大きく減る日は減ったが、大きく増える日も減った", x=-0.08, ha="left", y=1.0, fontsize=16, fontweight="bold")
+fig.text(-0.08, 0.05, f"1990〜2025年の{len(day):,}日のうちの日数。{SAME}\nデータ：Kenneth R. French Data Library（米国株の市場全体）", color=c.C_GRAY, fontsize=10, va="top", linespacing=1.5)
+c.save(fig, "usage_tails.png")
+
+# 図12：2つの大きな下落。最高額のときの資産を100万円とする
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.4), sharey=True, gridspec_kw={"wspace": 0.06})
+for ax, name, title, end in ((axes[0], "2007年", "金融危機：急に荒れた。効果は大きい", "2012-10"), (axes[1], "2000年", "ITバブルの崩壊：長く続いた。効果は小さい", "2007-03")):
+    for e, (k, col), up in ((rows[0], ROWS[0], True), (rows[2], ROWS[2], False)):
+        top, low, back = (pd.Timestamp(e[f"{name}からの下落 {x}"]) for x in ("最高額の日", "底の日", "戻った日"))
+        v = 100 * asset[k][top - pd.Timedelta(days=270):end] / asset[k][top]
+        ax.plot(v.index, v, color=col, lw=1.7, label=k.replace("（参考）", ""), zorder=3 if up else 2)
+        for d in (low, back):
+            ax.plot(d, v[d], "o", ms=9, color=col, mec="white", mew=1.5, zorder=5)
+        ax.annotate(f"底 約{v[low]:.0f}万円", (low, v[low]), xytext=(top + (low - top) * 0.52, v[low] - (0 if up else 3)), ha="right", va="center", color=c.C_INK, fontsize=13, fontweight="bold",
+                    arrowprops={"arrowstyle": "-", "color": c.C_GRAY, "lw": 1, "shrinkB": 5}, zorder=6)
+        high = 119 if up else 73
+        ax.plot((back, back), (v[back], high - 0.5 if up else high + 0.5), color=col, lw=1.1, zorder=1)
+        ax.text(back if up else pd.Timestamp(end) - pd.Timedelta(days=15), high, f"{(back - top).days / 365.25:.1f}年で元の額", ha="right", va="bottom" if up else "top", color=c.C_INK, fontsize=12.5)
+    ax.axhline(100, color=c.C_GRAY, lw=1.1, ls=(0, (5, 4)), zorder=1)
+    ax.set(xlim=(top - pd.Timedelta(days=270), pd.Timestamp(end)), ylim=(38, 124))
+    ax.set_title(title, fontsize=14)
+    ax.grid(True, axis="y")
+    ax.xaxis.set_major_locator(mdates.YearLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+axes[0].set_ylabel("資産（万円）")
+axes[0].set_yticks((40, 60, 80, 100))
+axes[0].legend(frameon=False, loc="lower right", labelcolor=c.C_INK, fontsize=12, handlelength=1.3, borderaxespad=0.2)
+note(fig, "それぞれ、下落が始まる前の最高額（2007年10月、2000年3月）のときの資産を100万円とした。\nデータ：Kenneth R. French Data Library（米国株の市場全体）", 0.01)
+c.save(fig, "usage_two_falls.png")
+
+# 図13：金額の配分と、資産の増減に占める割合
+t = pd.read_csv(c.OUT / "v13_equal_risk.csv")
+t = t[t["設定"] == "主：3市場、直近63日"]
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 3.9), sharey=True, gridspec_kw={"wspace": 0.07})
+for ax, what, title in ((axes[0], "平均比率", "金額の配分（平均）"), (axes[1], "リスクの割合", "資産の増減に占める割合")):
+    for y, h in ((1, "同じ金額"), (0, "予測に合わせる")):
+        left = 0.0
+        for (_, r), col in zip(t[t["持ち方"] == h].iterrows(), (c.C_BLUE, c.C_ORANGE, C_AQUA)):
+            x = 100 * r[what]
+            ax.barh(y, x, left=left, height=0.52, color=col, edgecolor="white", lw=2, label=r["市場"] if y else None)
+            small = x < 5
+            ax.text(left + x / 2, y + (0.3 if small else 0), f"{x:.0f}%", ha="center", va="bottom" if small else "center", color=c.C_INK if small or col == C_AQUA else "white", fontweight=None if small else "bold", fontsize=12 if x < 12 else 14)
+            left += x
+    ax.set_title(title, fontsize=14)
+    ax.set(xlim=(0, 100), ylim=(-0.4, 1.5))
+    ax.set_xticks([])
+    ax.spines[["left", "bottom"]].set_visible(False)
+    ax.tick_params(axis="y", length=0, labelcolor=c.C_INK)
+axes[0].set_yticks((1, 0), ("同じ金額ずつ", "値動きの大きさに\n合わせて配分"))
+axes[0].legend(frameon=False, loc="upper left", bbox_to_anchor=(-0.02, 0.02), ncols=3, labelcolor=c.C_INK)
+fig.suptitle("金額を3等分しても、資産の増減の大半はビットコインから来る", x=0.01, ha="left", y=1.06, fontsize=16, fontweight="bold")
+note(fig, f"{t['開始'].iloc[0][:4]}〜{t['終了'].iloc[0][:4]}年。直近63日の値動きの大きさの逆数で配分し、21営業日ごとに見直した。データ：Yahoo Finance、FXの1時間足。", -0.03)
+c.save(fig, "usage_money_risk.png")
+
+# 記事の先頭の画像
+fig = plt.figure(figsize=(12.8, 6.7))
+fig.text(0.05, 0.90, "ボラティリティをどう使うのか", fontsize=33, fontweight="bold", va="top", color=c.C_INK)
+fig.text(0.05, 0.795, "―― なぜMaxDDを下げる必要があるのか", fontsize=25, fontweight="bold", va="top", color=c.C_INK)
+fig.text(0.05, 0.685, "利益を増やす道具ではなく、途中でやめずに投資を続けるための道具", fontsize=17, va="top", color=c.C_GRAY)
+ax = fig.add_axes((0.05, 0.10, 0.90, 0.47))
+ax.fill_between(days, 100 * fall[ALL], 0, color="#d3d2cb", lw=0)
+ax.plot(days, 100 * fall[ADJ], color=c.C_BLUE, lw=1.2)
+for k, side, col, text in ((ALL, 1, "#7d7c75", "株を100%持ち続ける"), (ADJ, -1, c.C_BLUE, "荒れそうなときに減らす")):
+    low, v = fall[k].idxmin(), 100 * fall[k].min()
+    ax.plot(low, v, "o", ms=11, color=col, mec="white", mew=1.8, zorder=5)
+    for gap, s, style in ((12, f"−{-v:.0f}%", {"fontsize": 22, "fontweight": "bold"}), (94, text, {"fontsize": 14})):
+        ax.annotate(s, (low, v), xytext=(side * gap, -2), textcoords="offset points", ha="left" if side > 0 else "right", va="center", color=c.C_INK, **style)
+ax.set(xlim=(days[0], days[-1]), ylim=(-61, 0))
+ax.set_yticks([])
+ax.spines[["left", "bottom"]].set_visible(False)
+ax.tick_params(axis="x", length=0)
+fig.text(0.05, 0.035, "米国株の資産が、それまでの最高額から何%減っていたか（1990〜2025年）。データ：Kenneth R. French Data Library", fontsize=10.5, va="top", color=c.C_GRAY)
+fig.savefig(c.OUT / "usage_header.png", facecolor="white")
+plt.close(fig)
+print("  -> results/usage_header.png")
 held = pd.Series(w[first + 2:, 0], days)
 top, low = asset[ADJ]["2000":"2002"].idxmax(), fall[ADJ]["2000":"2003"].idxmin()
 pd.DataFrame([{"リターン相関": link["リターン相関"], "リターン相関 偶然の下": link["リターン範囲"][0], "リターン相関 偶然の上": link["リターン範囲"][1], "ボラ相関": link["ボラ相関"], "期間数": link["期間数"],
