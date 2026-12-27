@@ -293,7 +293,7 @@ The lab simulates 13 well-known methods, including the golden cross, MACD, and R
 
 `lab_15` supports a Japanese Qiita article in preparation, "クオンツトレーダーはボラティリティをどう使うのか ―― 金額ではなく、リスクの量で考える" (How quant traders use volatility).
 
-The lab asks whether volatility forecasts add profit and, if not, what they are good for, using 98 years of US stock returns and seven other series. Losses were tied to the part of volatility that the forecast missed, not to the part it predicted. Adjusting positions to the forecast could not be shown to raise profit; what it clearly did was even out the amount of risk taken.
+The lab asks whether volatility forecasts add profit and, if not, what they are good for, using 98 years of US stock returns and seven other series. Losses were tied to the part of volatility that the forecast missed, not to the part it predicted. Adjusting positions to the forecast could not be shown to raise profit; what it clearly did was even out the amount of risk taken. In the comparison from 1990, it also cut the largest fall from a peak from −55% with 100% stocks to −43%.
 
 The lab also tests other uses: stop width and position size, allocation across markets, and a comparison with option prices. Holding equal amounts of money left most of the risk in one market. Setting stops directly from recent volatility missed the threshold fixed in advance in three of four FX markets.
 

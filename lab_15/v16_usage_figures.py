@@ -187,6 +187,22 @@ c.save(fig, "usage_growth_1990.png")
 calm = ex.drop(ex["2008-09":"2009-03"].index)  # 結果を見た後に加えた計算：金融危機の7か月を除く
 pd.DataFrame([{"持ち方": k, "開始": days[0].date(), "終了": days[-1].date(), "100万円が（万円）": asset[k].iloc[-1], "年率の伸び": (asset[k].iloc[-1] / 100) ** (py / len(days)) - 1, "シャープ": sharpe(ex[k]),
                "シャープ 金融危機の7か月を除く": sharpe(calm[k]), "最大の下落幅": fall[k].min(), "最大の下落の日": fall[k].idxmin().date(), "2000〜2003年の下落幅": fall[k]["2000":"2003"].min(), "2007〜2009年の下落幅": fall[k]["2007-10":"2009"].min()} for k in ex]).to_csv(c.OUT / "v16_growth.csv", index=False)
+# 結果を見た後に加えた計算：1日に資産の3%を超えて減った日と増えた日の数（現金の金利を含む）
+day = ex.add(cash, axis=0)
+pd.DataFrame([{"持ち方": k, "日数": len(day), **{f"{v}%超減った日": int((day[k] < -v / 100).sum()) for v in (2, 3, 4, 5)}, **{f"{v}%超増えた日": int((day[k] > v / 100).sum()) for v in (2, 3, 4, 5)},
+               "最も減った日": day[k].idxmin().date(), "最も減った日の損益": day[k].min(), "最も増えた日": day[k].idxmax().date(), "最も増えた日の損益": day[k].max()} for k in day]).to_csv(c.OUT / "v16_tails.csv", index=False)
+# 結果を見た後に加えた計算：下落から元に戻すのに必要な上昇と年数、複利の伸びの内訳（1年あたり）
+rows, span = [], (days[-1] - days[0]).days / 365.25
+for k in day:
+    v, avg, grow = asset[k], day[k].mean() * py, np.log1p(day[k]).sum() / span
+    e = {"持ち方": k, "MaxDDから戻すのに必要な上昇": 1 / (1 + fall[k].min()) - 1, "平均の利益": avg, "複利の伸び": grow, "複利の目減り": grow - avg}
+    for name, s, q in (("2000年", "2000", "2003"), ("2007年", "2007-07", "2009")):
+        low = fall[k][s:q].idxmin()
+        top = v[:low].idxmax()
+        back = v[low:][v[low:] >= v[top]].index[0]
+        e |= {f"{name}からの下落 最高額の日": top.date(), f"{name}からの下落 底の日": low.date(), f"{name}からの下落 戻った日": back.date(), f"{name}からの下落 年数": (back - top).days / 365.25}
+    rows.append(e)
+pd.DataFrame(rows).to_csv(c.OUT / "v16_recover.csv", index=False)
 held = pd.Series(w[first + 2:, 0], days)
 top, low = asset[ADJ]["2000":"2002"].idxmax(), fall[ADJ]["2000":"2003"].idxmin()
 pd.DataFrame([{"リターン相関": link["リターン相関"], "リターン相関 偶然の下": link["リターン範囲"][0], "リターン相関 偶然の上": link["リターン範囲"][1], "ボラ相関": link["ボラ相関"], "期間数": link["期間数"],

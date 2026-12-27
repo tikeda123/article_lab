@@ -55,17 +55,52 @@ span = f"{pct(long['区間下'], 1, '+')[:-1]}〜{pct(long['区間上'], 1, '+')
 add("1931年からの結果", f"{long['最大÷最小 固定']:.1f}倍から{long['最大÷最小 調整']:.1f}倍に縮み、利益の差は年{pct(long['差（年率）'], 1, '+')}（95%信頼区間は{span}）")
 add("1931年からの年数", f"1931年からの約{int(long['年数'])}年分")
 # 1の続き：資産の伸びとシャープレシオ
+rec = read("v16_recover").set_index("持ち方")
 for _, x in gr.iterrows():
-    add(f"資産の伸びの表 {x['持ち方']}", f"| {x['持ち方']} | 約{round(x['100万円が（万円）'], -1):,.0f}万円 | {pct(x['最大の下落幅'])} | {num(x['シャープ'])} |")
+    add(f"資産の伸びの表 {x['持ち方']}", f"| {x['持ち方']} | 約{round(x['100万円が（万円）'], -1):,.0f}万円 | {pct(x['最大の下落幅'])} | {pct(rec.loc[x['持ち方'], 'MaxDDから戻すのに必要な上昇'], 0, '+')} | {num(x['シャープ'])} |")
 adj, fix, full = (x for _, x in gr.iterrows())
+ra, _, rb = (x for _, x in rec.iterrows())
+up = "MaxDDから戻すのに必要な上昇"
+for v in (10, 30, 50, 80):
+    add(f"戻すのに必要な上昇 −{v}%", f"| −{v}% | +{100 * v / (100 - v):.0f}% |")
+add("2007年からの下落", f"資産が{-100 * full['2007〜2009年の下落幅']:.0f}%減り、元の額に戻るまで約{rb['2007年からの下落 年数']:.1f}年")
+add("戻すのに必要な上昇の変化", f"必要な上昇も、{pct(rb[up], 0, '+')}から{pct(ra[up], 0, '+')}に下がります")
+add("複利で削られる分", f"年{pct(-rb['複利の目減り'], 1)}から{pct(-ra['複利の目減り'], 1)}に減りました")
+add("平均の利益の変化", f"年{pct(rb['平均の利益'], 1)}から{pct(ra['平均の利益'], 1)}に減りました")
 assert str(adj["開始"])[:4] == "1990" and full["100万円が（万円）"] > adj["100万円が（万円）"]
-add("株100%の下落", f"資産が一時{-100 * full['最大の下落幅']:.0f}%減って")
+add("株100%とのMaxDDの差", f"株100%のままの{pct(full['最大の下落幅'])}から、{pct(adj['最大の下落幅'])}に小さく")
 add("固定保有との差", f"固定保有より約{10 * (adj['100万円が（万円）'] / fix['100万円が（万円）'] - 1):.0f}割多く")
-add("金融危機の下落", f"減り方が{-100 * adj['2007〜2009年の下落幅']:.0f}%にとどまりました（固定保有は{-100 * fix['2007〜2009年の下落幅']:.0f}%）")
+add("金融危機から戻るまで", f"戻るまでの年数も{ra['2007年からの下落 年数']:.1f}年でした（株100%は{rb['2007年からの下落 年数']:.1f}年）")
 assert str(new["ITバブル 最高額の日"])[:4] == "2000" and str(new["ITバブル 底の日"])[:4] == "2002" and adj["2000〜2003年の下落幅"] == adj["最大の下落幅"]
-add("ITバブル崩壊の下落", f"2000〜2002年の下落では{-100 * adj['2000〜2003年の下落幅']:.0f}%減り、固定保有の{-100 * fix['2000〜2003年の下落幅']:.0f}%より大きく")
-add("ITバブル崩壊の比率", f"株の比率は平均{pct(new['ITバブルの平均比率'])}で、固定保有の{pct(new['固定の比率'])}とほぼ同じ")
+add("ITバブル崩壊から戻るまで", f"戻るまで{ra['2000年からの下落 年数']:.1f}年かかりました（株100%は{rb['2000年からの下落 年数']:.1f}年）")
+for when, col, at in (("2002年10月（ITバブル崩壊）", "2000〜2003年の下落幅", "2000年"), ("2009年3月（金融危機）", "2007〜2009年の下落幅", "2007年")):
+    add(f"底で売った場合 {when}", f"| {when} | " + " | ".join(f"約{100 * (1 + x[col]):.0f}万円" for x in (adj, fix, full)) + " |")
+    y, m = when.split("月")[0].split("年")
+    assert all(str(d).startswith(f"{y}-{int(m):02d}") for d in rec[f"{at}からの下落 底の日"])
+add("ITバブル崩壊の比率", f"株の比率は平均{pct(new['ITバブルの平均比率'])}で、あまり減って")
+add("固定保有の比率", f"固定保有の{pct(new['固定の比率'])}は、全期間の増減の大きさが同じになるように")
 add("1997年の急落の日の比率", f"1997年10月27日の急落の日、株の比率は{pct(new['1997年10月27日の比率'])}のまま")
+# 1のまとめの表
+man = lambda x: f"約{round(x['100万円が（万円）'], -1):,.0f}万円"
+assert main["最大÷最小 調整"] <= (1 - c.RISK_CUT) * main["最大÷最小 固定"]  # 計算の前に決めた「効果が出た」の基準
+assert main["区間下"] < 0 < main["区間上"] and adj["シャープ"] > fix["シャープ"]  # 「偶然かもしれない」「増えるとは言えない」
+tail = read("v16_tails")
+for _, x in tail.iterrows():
+    add(f"3%を超えた日の表 {x['持ち方']}", f"| {x['持ち方']} | {x['3%超減った日']}日 | {x['3%超増えた日']}日 | {pct(x['最も減った日の損益'], 1)} |")
+ta, tf, tb = (x for _, x in tail.iterrows())
+assert 2 * ta["3%超減った日"] < tb["3%超減った日"]  # 半分以下
+assert tf["3%超減った日"] - ta["3%超減った日"] < tf["3%超増えた日"] - ta["3%超増えた日"]
+assert all(ta[f"{v}%超{k}日"] < tb[f"{v}%超{k}日"] for v in (2, 3, 4, 5) for k in ("減った", "増えた"))
+assert round(ta["日数"], -3) == 9000 and str(ta["最も減った日"]) == "1997-10-27"
+add("まとめの表 極端に減った日", f"株100%のままの{tb['3%超減った日']}日から、{ta['3%超減った日']}日に減った")
+add("冒頭 持ち続けた場合", f"資産が最高額から{-100 * full['最大の下落幅']:.0f}%減った時期")
+assert abs(full["最大の下落幅"] - full["2007〜2009年の下落幅"]) < 1e-12  # 最大の下落は2007年からのもの
+add("冒頭 戻るまで", f"元の額に戻るまで約{rb['2007年からの下落 年数']:.1f}年かかり、")
+add("冒頭 MaxDDの変化", f"MaxDDは、持ち続けた場合の{pct(full['最大の下落幅'])}から{pct(adj['最大の下落幅'])}に小さく")
+add("最も減った日", f"資産は{-100 * ta['最も減った日の損益']:.1f}%減り、約{main['年数']:.0f}年で最も大きく減った日")
+add("まとめの表 MaxDD", f"株100%のままの{pct(full['最大の下落幅'])}に対して、{pct(adj['最大の下落幅'])}。元に戻すのに必要な上昇は、{pct(rb[up], 0, '+')}から{pct(ra[up], 0, '+')}に下がった |")
+add("まとめの表 シャープレシオ", f"固定保有の{num(fix['シャープ'])}に対して、{num(adj['シャープ'])} |")
+add("まとめの表 利益", f"100万円が{man(adj)}。株100%のままなら{man(full)} |")
 # 2 配分
 g = v13[v13["設定"] == "主：3市場、直近63日"]
 SAME, RISK = (g[g["持ち方"] == k].set_index("市場") for k in ("同じ金額", "予測に合わせる"))
@@ -117,10 +152,15 @@ for doc in (JA, EN):
     add("オプション 外れた分", num(v14["買い手と外れた分"], 2, "+"), doc)
     add("オプション 説明力", f"{pct(v14['R2 予測'])}{'、VIX ' if ja else ', VIX '}{pct(v14['R2 VIX'])}{'、両方 ' if ja else ', both '}{pct(v14['R2 両方'])}", doc)
     for (_, x), name in zip(gr.iterrows(), (("予測に応じて保有量を変える", "固定保有（株77%）", "株100%のまま（参考）") if ja else ("Adjusted to the forecast", "Constant holding (77% stocks)", "100% stocks (for reference)"))):
-        add(f"1990年から {name}", f"| {name} | {round(x['100万円が（万円）'], -1) / 100:.1f} | {pct(x['最大の下落幅'])} | {num(x['シャープ'])} |", doc)
+        add(f"1990年から {name}", f"| {name} | {round(x['100万円が（万円）'], -1) / 100:.1f} | {pct(x['最大の下落幅'])} | {pct(rec.loc[x['持ち方'], up], 0, '+')} | {num(x['シャープ'])} |", doc)
+        d, e = tail.set_index("持ち方").loc[x["持ち方"]], rec.loc[x["持ち方"]]
+        add(f"大きく動いた日と戻るまで {name}", f"| {name} | {d['3%超減った日']} | {d['3%超増えた日']} | {pct(d['最も減った日の損益'], 1)} | {e['2000年からの下落 年数']:.1f} | {e['2007年からの下落 年数']:.1f} |", doc)
     lo, hi = pct(main["区間下"], 1, "+"), pct(main["区間上"], 1, "+")
     add("1990年から 利益の差", f"年 {pct(main['差（年率）'], 1, '+')}（95%区間 {lo} 〜 {hi}）" if ja else f"{pct(main['差（年率）'], 1, '+')} a year (95% interval {lo} to {hi})", doc)
     add("1990年から 増減の大きさ", f"{main['最大÷最小 固定']:.1f}倍から{main['最大÷最小 調整']:.1f}倍" if ja else f"from {main['最大÷最小 固定']:.1f} times to {main['最大÷最小 調整']:.1f} times", doc)
+
+for doc, text in ((JA, "株100%のままの{} に対して {}"), (EN, "from {} with 100% stocks to {}")):
+    add("1990年から MaxDDの変化", text.format(pct(full["最大の下落幅"]), pct(adj["最大の下落幅"])), doc)
 
 rows = [{"文書": d, "項目": a, "表記": b, "一致": b in TEXT[d]} for d, a, b in items]
 for r in rows:
@@ -154,10 +194,27 @@ diff = []
 for (_, g), x in zip(gr.iterrows(), (pnl, fixed, us.r.to_numpy()[first + 2:])):
     money = top = 100.0
     low = 0.0
+    count = {(v, s): 0 for v in (2, 3, 4, 5) for s in (-1, 1)}
     for a, b in zip(x, rf):
+        for v, s in count:
+            count[v, s] += s * (a + b) > v / 100
         money *= 1 + a + b
         top = max(top, money)
         low = min(low, money / top - 1)
+    v, high, since, spell = 1.0, 1.0, days[0], []  # 下落の始まりと、戻るまでの年数
+    for t, a, b in zip(days, x, rf):
+        v *= 1 + a + b
+        if v >= high:
+            spell.append((since, t))
+            high, since = v, t
+    e, span = rec.loc[g["持ち方"]], (days[-1] - days[0]).days / 365.25
+    for name, y0, y1 in (("2000年", 2000, 2000), ("2007年", 2007, 2007)):
+        s, t = max((z for z in spell if y0 <= z[0].year <= y1), key=lambda z: z[1] - z[0])
+        diff += [(t - s).days / 365.25 - e[f"{name}からの下落 年数"]]
+    mean = sum(a + b for a, b in zip(x, rf)) / span
+    diff += [-low / (1 + low) - e[up], mean - e["平均の利益"], np.log(v) / span - mean - e["複利の目減り"]]
+    t = tail.set_index("持ち方").loc[g["持ち方"]]
+    diff += [n - t[f"{v}%超{'減った' if s < 0 else '増えた'}日"] for (v, s), n in count.items()] + [min(a + b for a, b in zip(x, rf)) - t["最も減った日の損益"]]
     per = (len(days) / ((days[-1] - days[0]).days / 365.25)) ** 0.5
     diff += [money / g["100万円が（万円）"] - 1, low - g["最大の下落幅"], x.mean() / x.std() * per - g["シャープ"], x[~crisis].mean() / x[~crisis].std() * per - g["シャープ 金融危機の7か月を除く"]]
 at = days.get_loc(pd.Timestamp("1997-10-27"))  # 損益 ÷ 株のリターン ＝ その日の比率（この日は費用なし）

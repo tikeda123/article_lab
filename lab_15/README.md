@@ -180,7 +180,7 @@ USDJPY and EURUSD are left out of experiment 3, because their volatility stays b
 
 ## Current Results 2: What Is the Forecast Good For? (v11 to v17)
 
-**It was useful for evening out the amount of risk and for spotting concentration. No use that generates profit was found.**
+**It was useful for evening out the amount of risk and for spotting concentration. No use that generates profit was found.** In the comparison from 1990, holding less when turbulence was forecast cut MaxDD, the largest fall from a peak, from −55% with 100% stocks to −43%.
 
 | Experiment | Hypothesis set in advance | Result | Verdict |
 |---|---|---|---|
@@ -195,13 +195,23 @@ USDJPY and EURUSD are left out of experiment 3, because their volatility stays b
 
 The article compares the ways of holding stocks over 1990 to 2025, a period closer to its readers. The settings match one of the sensitivity checks fixed in advance in v05. However, **the decision to use this period in the article was made after seeing the results from 1931**.
 
-| Holding | Assets grew by a factor of | MaxDD | Sharpe ratio |
-|---|---:|---:|---:|
-| Adjusted to the forecast | 33.5 | −43% | 0.58 |
-| Constant holding (77% stocks) | 24.2 | −44% | 0.51 |
-| 100% stocks (for reference) | 40.8 | −55% | 0.51 |
+| Holding | Assets grew by a factor of | MaxDD | Gain needed to recover | Sharpe ratio |
+|---|---:|---:|---:|---:|
+| Adjusted to the forecast | 33.5 | −43% | +75% | 0.58 |
+| Constant holding (77% stocks) | 24.2 | −44% | +80% | 0.51 |
+| 100% stocks (for reference) | 40.8 | −55% | +120% | 0.51 |
 
 Assets include short-term interest on cash; taxes and inflation are ignored. The gain over constant holding is +0.9% a year (95% interval −0.2% to +2.2%), which includes zero, as do the results from 1931. The size of asset swings in the most turbulent year, relative to the calmest, shrank from 6.1 times to 3.1 times.
+
+The next table counts days with large moves in total assets, and the years needed to get back to the level before each fall. **Both were added after seeing the results and do not confirm a hypothesis.**
+
+| Holding | Days down more than 3% | Days up more than 3% | Worst day | Years to recover, fall from 2000 | Years to recover, fall from 2007 |
+|---|---:|---:|---:|---:|---:|
+| Adjusted to the forecast | 39 | 25 | −6.6% | 6.1 | 3.2 |
+| Constant holding (77% stocks) | 51 | 46 | −9.3% | 5.9 | 3.4 |
+| 100% stocks (for reference) | 104 | 102 | −12.0% | 6.6 | 4.4 |
+
+Days with large losses fell to less than half of those with 100% stocks, but days with large gains fell as well. Investor psychology was not measured.
 
 ### Forecasting methods (v11)
 
@@ -263,7 +273,7 @@ Share of the next 21 days' volatility explained: own forecast 51%, VIX 59%, both
 ### Checks (v15, v17)
 
 - The 14 main values from v11 to v14, recomputed in a different way, all matched.
-- For the results from 1990, 19 values (asset growth, MaxDD, Sharpe ratios, correlations and others) were recomputed day by day without `engine.py`, and all matched.
+- For the results from 1990, 61 values (asset growth, MaxDD, days with large moves, years to recover, Sharpe ratios, correlations and others) were recomputed day by day without `engine.py`, and all matched.
 
 ## Caveats
 
@@ -271,7 +281,7 @@ Share of the next 21 days' volatility explained: own forecast 51%, VIX 59%, both
 2. **This does not prove that there is no extra profit.** The data can detect, with 80% probability, a difference of 1.2% a year or more. A smaller edge could exist without being confirmed.
 3. **It does not show that surprises cause losses.** On a synthetic market with constant expected returns, the tendency of volatility to rise when prices fall is enough to produce a surprise correlation of −0.29.
 4. **Steadier risk follows almost automatically from persistent volatility.** About 98% of synthetic markets with persistence met the threshold, and 0% without it. It is not counted as a separate finding.
-5. **The maximum drawdown barely changes.** In the 1987 crash, which came without warning, volatility rose as much with adjustment as without it.
+5. **The maximum drawdown barely changes against constant holding at the same volatility.** Against 100% stocks it shrinks, but by how much depends on how the fall unfolds. In the 1987 crash, which came without warning, volatility rose as much with adjustment as without it.
 6. **The four stock series move with the same events.** They are not four independent pieces of evidence.
 7. **For the S&P 500, even the recency-weighted VaR was breached on 1.40% of days, which does not fit the expected 1%.**
 8. **The US results are not a test on untouched data.** The settings and the 30% threshold were chosen after preliminary calculations on US stocks.
