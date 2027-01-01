@@ -96,12 +96,14 @@ python3 lab_16/experiment.py --down 5 10 15 20
 
 The script buys once at every month-end, holds to expiry, and prints a summary (in Japanese). This example gives:
 
-| Strike | Average premium | Worst year (stocks only → with put) | Average result (stocks only → with put) | Put paid out |
-|---|---:|---:|---:|---:|
-| 5% below | 5.70% | −43.3% → −10.5% | +12.4% → +8.1% | 14.4% |
-| 10% below | 4.15% | −43.3% → −13.8% | +12.4% → +9.1% | 10.7% |
-| 15% below (as in the article) | 2.97% | −43.3% → −17.4% | +12.4% → +9.9% | 7.7% |
-| 20% below | 2.09% | −43.3% → −21.2% | +12.4% → +10.5% | 5.1% |
+| Strike | Average premium | Worst year, stocks only | Worst year, with put | Average result (stocks only → with put) | Put paid out |
+|---|---:|---:|---:|---:|---:|
+| 5% below | 5.70% | −43.3% | −10.5% | +12.4% → +8.1% | 14.4% |
+| 10% below | 4.15% | −43.3% | −13.8% | +12.4% → +9.1% | 10.7% |
+| 15% below (as in the article) | 2.97% | −43.3% | −17.4% | +12.4% → +9.9% | 7.7% |
+| 20% below | 2.09% | −43.3% | −21.2% | +12.4% → +10.5% | 5.1% |
+
+The worst year is a different period for stocks only and for stocks with the put. For a comparison of the same year, see experiment 4 under "Results" below.
 
 You can change five conditions. If you list several values, every combination is calculated.
 
@@ -133,14 +135,25 @@ The conditions are a strike 15% below and one year to expiry. Experiments 1 to 3
 | 1. Is a shorter period cheaper? | 30 days 0.10%, 90 days 0.57%, 180 days 1.28%, one year 2.45%. The 30-day put only covers a fall of more than 15% within 30 days | `exp1_by_period.csv` |
 | 2. What if you buy after fear has risen? | The one-year premium is 2.0% at VIX 15 and 10.2% at VIX 80 | `exp2_by_vix.csv`, `fig4_vix.png` |
 | 3. What if stocks crash before expiry? | If stocks are down 20% after three months with the VIX at 45, the combined loss is 12.4% | `exp3_before_expiry.csv` |
-| 4. Did it protect at every past starting point? | The worst year went from −43.3% to −17.4%. The average result fell from +12.4% to +9.9%, and the put paid out in 33 of 430 cases | `exp4_history.csv`, `exp4_summary.csv`, `fig5_history.png` |
+| 4. Did it protect at every past starting point? | The average result fell from +12.4% to +9.9%. The put paid out in 33 of 430 cases and beat stocks only in 27. In the worst year for stocks only (from the end of February 2008), −43.3% became −16.6%. The worst year with the put (from the end of October 2001) was −17.4%, worse than −15.1% for stocks only | `exp4_history.csv`, `exp4_summary.csv`, `fig5_history.png` |
 | 5. How did 2008 and 2020 differ? | At the end of 2008, −37.0% became −16.0%. In March 2020, −30.4% became −12.4%, but by year-end the put was worth nothing | `exp5_2008_2020.csv`, `fig6_2008_2020.png` |
 
 ![One-year results of 430 purchases: even in years of large falls, the loss with a put stops at about 17%](results/fig5_history.png)
 
 ![Stocks only and stocks with a put in 2008 and 2020](results/fig6_2008_2020.png)
 
-Figure and table numbers follow the article. Figure 3 is a screenshot of the simulator, so it is not in `results/`. Table 4 in the article is `payoff_at_expiry.csv`, Table 5 is `by_strike.csv`, and Table 7 is `worked_example.csv`.
+The figures and numbers in the article are in these files.
+
+| Article | File |
+|---|---|
+| Figure 1: result at expiry | `fig1_payoff.png`, `payoff_at_expiry.csv` |
+| Figure 2: screenshot of the simulator | Not in `results/` |
+| Figure 3: one-year results of the 430 cases | `fig5_history.png` |
+| Figure 4: 2008 and 2020 | `fig6_2008_2020.png` |
+| Maximum loss at other strikes | `by_strike.csv` |
+| Calculating the premium by hand | `worked_example.csv` |
+
+`fig2_strikes.png` and `fig4_vix.png` are extra figures that are not in the article.
 
 ### Assumptions in experiments 4 and 5
 

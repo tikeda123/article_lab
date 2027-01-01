@@ -1,4 +1,4 @@
-"""記事の図1、2、4〜6を描く（図3はツールの画面）。図5と図6には data/market.csv が必要。"""
+"""results/ の図（fig1、2、4〜6）を描く。fig5とfig6には data/market.csv が必要。"""
 from __future__ import annotations
 
 import datetime
@@ -157,4 +157,4 @@ if MARKET.exists():
     figure5(data)
     figure6(data)
 else:
-    print("  図5と図6は、data/market.csv がないので描きません。")
+    print("  fig5とfig6は、data/market.csv がないので描きません。")
