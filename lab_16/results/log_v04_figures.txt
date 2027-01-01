@@ -1,0 +1,5 @@
+  -> results/fig1_payoff.png
+  -> results/fig2_strikes.png
+  -> results/fig4_vix.png
+  -> results/fig5_history.png
+  -> results/fig6_2008_2020.png

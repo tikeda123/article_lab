@@ -60,7 +60,7 @@ The root README should not duplicate full experiment procedures. It should point
 | `lab_13` | Trend vs. drift: mathematical limits of drift extraction | No external data; fixed-seed synthetic markets | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 | `lab_14` | FX simulation of 13 famous technical methods (4 markets, 156 combinations) | USDJPY / EURUSD / EURJPY / AUDUSD 60-minute bars (price files not included) | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
 | `lab_15` | Volatility forecasts and how to use them (position size, stop width, allocation, options) | Daily data for the US stock market, S&P 500, QQQ, DAX, FX, BTC, and VIX, plus 60-minute FX bars (price files not included) | [README](lab_15/README.md) | [日本語](lab_15/README.ja.md) | `lab_15/results/` |
-| `lab_16` | Put insurance simulator: what one put costs and how much it protects | No CSV; standalone HTML tool | [README](lab_16/README.md) | [日本語](lab_16/README.ja.md) | `lab_16/put_price_tool.html` |
+| `lab_16` | Buying one put as stock insurance: a simulator and experiments on past markets | Daily S&P 500 / VIX / interest rate / dividend data (not included; downloaded by a script) | [README](lab_16/README.md) | [日本語](lab_16/README.ja.md) | `lab_16/put_price_tool.html`, `lab_16/results/` |
 
 ## lab_1 Summary
 
@@ -314,16 +314,18 @@ The lab also tests other uses: stop width and position size, allocation across m
 
 `lab_16` supports the first part of a Japanese article series in preparation, "プットオプションを株の保険として使う" (Using put options as insurance for stocks).
 
-The tool shows, by moving sliders, what it costs to protect an S&P 500 stock position with a single put option and where the loss stops. Prices come from a model based on the VIX, not from market quotes.
+The tool shows, by moving sliders, what it costs to protect an S&P 500 stock position with a single put option and where the loss stops. The code also reproduces what would have happened at each of 430 month-ends since 1990 and lets you change the conditions. Prices come from a model based on the VIX, not from market quotes.
 
 | Item | Content |
 |---|---|
 | Details | [lab_16/README.md](lab_16/README.md) |
 | Japanese | [lab_16/README.ja.md](lab_16/README.ja.md) |
 | HTML tool | [Open in the browser](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html) (`lab_16/put_price_tool.html`) |
+| Experiment code | `lab_16/v01_data_check.py` to `lab_16/v05_article_numbers.py`; batch runner `lab_16/run_all.py` |
+| Try other conditions | `lab_16/experiment.py` |
 | Check script | `lab_16/check_prices.py` |
-| Input data | None |
-| Canonical output | Standalone HTML tool |
+| Input data | S&P 500, VIX, VIX3M, Treasury bill yield, and dividends. Not included because they may not be redistributed; `lab_16/get_data.py` downloads them (`lab_16/data/README.md`) |
+| Canonical output | Standalone HTML tool and `lab_16/results/` |
 | Role | Educational tool for understanding options as insurance, not a trading strategy |
 
 ## Usage
@@ -488,7 +490,15 @@ python3 lab_15/run_all.py
 
 The runner writes figures, CSVs, and per-script logs directly to `lab_15/results/`.
 
-For `lab_16`, open the [published page](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html) or open `lab_16/put_price_tool.html` directly in a browser. The price check needs only the Python standard library and Node.js.
+For `lab_16`, open the [published page](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html) or open `lab_16/put_price_tool.html` directly in a browser. For the past-market experiments, download the data first. Only the figures need matplotlib.
+
+```bash
+python3 lab_16/get_data.py
+python3 lab_16/experiment.py --down 5 10 15 20
+python3 lab_16/run_all.py
+```
+
+The price check for the simulator needs only the Python standard library and Node.js.
 
 ```bash
 python3 lab_16/check_prices.py

@@ -1,0 +1,23 @@
+計算の手順（15%下・1年、2026年11月30日）
+  行使価格 K: 6243.02
+  1年分の変動率%（行使価格に合わせる前）: 22.83
+  行使価格に合わせる倍率: 1.039
+  使う変動率%: 23.72
+  d1: 0.9406
+  d2: 0.7034
+  N(-d2): 0.24090
+  N(-d1): 0.17346
+  行使価格の側: 1440.46
+  株価の側: 1260.45
+  プットの値段（ポイント）: 180.01
+  1枚の保険料（ドル）: 1800
+  株の額に対する割合%: 2.45
+  -> results/worked_example.csv
+  -> results/payoff_at_expiry.csv
+  -> results/by_strike.csv
+実験1 期間を変える
+  -> results/exp1_by_period.csv
+実験2 買う日のVIXを変える（VIX3Mは推定）
+  -> results/exp2_by_vix.csv
+実験3 買って3か月後に、株価とVIXが動いていたら
+  -> results/exp3_before_expiry.csv

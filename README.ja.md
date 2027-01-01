@@ -60,7 +60,7 @@ READMEを更新する場合は、英語版と日本語版の実験目的、正�
 | `lab_13` | トレンドとドリフト：ドリフト抽出の数学的限界 | 外部データなし。固定シードの人工市場 | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 | `lab_14` | 有名なテクニカル13手法のFXシミュレーション（4市場・156通り） | USDJPY / EURUSD / EURJPY / AUDUSD 60分足（価格データは含まない） | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
 | `lab_15` | ボラティリティの予測と使い方（持つ量・損切り幅・配分・オプション） | 米国株（市場全体） / S&P 500 / QQQ / DAX / 為替 / BTC / VIX の日次データと、為替の60分足（価格データは含まない） | [README](lab_15/README.md) | [日本語](lab_15/README.ja.md) | `lab_15/results/` |
-| `lab_16` | プット保険シミュレーター（プット1回分の保険料と守れる範囲） | CSVなし。単体HTMLツール | [README](lab_16/README.md) | [日本語](lab_16/README.ja.md) | `lab_16/put_price_tool.html` |
+| `lab_16` | プットを株の保険として1回だけ買う（シミュレーターと、過去の相場の実験） | S&P 500 / VIX / 金利 / 配当の日次データ（含まない。スクリプトで取得する） | [README](lab_16/README.md) | [日本語](lab_16/README.ja.md) | `lab_16/put_price_tool.html`、`lab_16/results/` |
 
 ## lab_1 概要
 
@@ -320,16 +320,18 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 
 `lab_16` は、準備中の連載記事「プットオプションを株の保険として使う」の第1回に対応するラボである。
 
-S&P 500の株をプットオプションで1回だけ守ると、保険料がいくらで、損失がどこで止まるかを、つまみを動かして試せる。値段はVIXから推定したモデル価格で、実際の気配値ではない。
+S&P 500の株をプットオプションで1回だけ守ると、保険料がいくらで、損失がどこで止まるかを、つまみを動かして試せる。1990年からの430回の月末に買っていた場合の結果も、コードで再現し、条件を変えて試せる。値段はVIXから推定したモデル価格で、実際の気配値ではない。
 
 | 項目 | 内容 |
 |---|---|
 | 詳細説明 | [lab_16/README.ja.md](lab_16/README.ja.md) |
 | 英語版 | [lab_16/README.md](lab_16/README.md) |
 | HTMLツール | [ブラウザーで開く](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html)（`lab_16/put_price_tool.html`） |
+| 実験コード | `lab_16/v01_data_check.py` から `lab_16/v05_article_numbers.py`。一括実行は `lab_16/run_all.py` |
+| 条件を変える実験 | `lab_16/experiment.py` |
 | 照合スクリプト | `lab_16/check_prices.py` |
-| 入力データ | なし |
-| 正本出力 | 単体HTMLツール |
+| 入力データ | S&P 500、VIX、VIX3M、短期国債の利回り、配当。再配布できないため含まない。`lab_16/get_data.py` で取得する（`lab_16/data/README.md`） |
+| 正本出力 | 単体HTMLツールと `lab_16/results/` |
 | 位置づけ | オプションを保険として理解するための教育用ツール。売買戦略の提案ではない |
 
 ## 使い方
@@ -494,7 +496,15 @@ python3 lab_15/run_all.py
 
 図・CSV・スクリプトごとのログは `lab_15/results/` に直接出力される。
 
-`lab_16` は[公開ページ](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html)を開くか、`lab_16/put_price_tool.html` をブラウザーで直接開く。値段の照合には、Pythonの標準ライブラリとNode.jsを使う。
+`lab_16` は[公開ページ](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html)を開くか、`lab_16/put_price_tool.html` をブラウザーで直接開く。過去の相場の実験は、データを取得してから実行する。図を描く時だけmatplotlibを使う。
+
+```bash
+python3 lab_16/get_data.py
+python3 lab_16/experiment.py --down 5 10 15 20
+python3 lab_16/run_all.py
+```
+
+シミュレーターの値段の照合には、Pythonの標準ライブラリとNode.jsを使う。
 
 ```bash
 python3 lab_16/check_prices.py

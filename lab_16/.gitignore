@@ -1,0 +1,5 @@
+# 市場データは再配布できないので、リポジトリに入れない（get_data.py で取得する）
+data/*.csv
+data/raw/
+# experiment.py の出力
+my_results/
