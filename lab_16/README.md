@@ -146,14 +146,13 @@ The figures and numbers in the article are in these files.
 
 | Article | File |
 |---|---|
-| Figure 1: result at expiry | `fig1_payoff.png`, `payoff_at_expiry.csv` |
-| Figure 2: screenshot of the simulator | Not in `results/` |
-| Figure 3: one-year results of the 430 cases | `fig5_history.png` |
-| Figure 4: 2008 and 2020 | `fig6_2008_2020.png` |
-| Maximum loss at other strikes | `by_strike.csv` |
-| Calculating the premium by hand | `worked_example.csv` |
+| Figure 3: result at expiry for stocks plus a put | `fig1_payoff.png`, `payoff_at_expiry.csv` |
+| Figure 5: maximum loss at other strikes | `fig2_strikes.png`, `by_strike.csv` |
+| Figure 6: calculating the premium, including by hand | `worked_example.csv` |
+| Figure 8: one-year results of the 430 cases | `fig5_history.png` |
+| Figure 9: 2008 and 2020 | `fig6_2008_2020.png` |
 
-`fig2_strikes.png` and `fig4_vix.png` are extra figures that are not in the article.
+Figures 1 to 6 in the article are slides. They look different from the figures in `results/`, but the numbers are the same. Figures 1, 2, and 4 (key points, matching insurance terms, and the maximum loss formula) and Figure 7 (a screenshot of the simulator) are not in `results/`. `fig4_vix.png` is an extra figure that is not in the article.
 
 ### Assumptions in experiments 4 and 5
 

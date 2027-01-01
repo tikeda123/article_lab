@@ -146,14 +146,13 @@ python3 lab_16/run_all.py
 
 | 記事 | ファイル |
 |---|---|
-| 図1 満期の損益 | `fig1_payoff.png`、`payoff_at_expiry.csv` |
-| 図2 シミュレーターの画面 | `results/` にはない |
-| 図3 430回の1年間の損益 | `fig5_history.png` |
-| 図4 2008年と2020年 | `fig6_2008_2020.png` |
-| 行使価格を変えた時の最大の損失 | `by_strike.csv` |
-| 保険料を手で計算する手順 | `worked_example.csv` |
+| 図3 株とプットを足した満期の損益 | `fig1_payoff.png`、`payoff_at_expiry.csv` |
+| 図5 行使価格を変えた時の最大の損失 | `fig2_strikes.png`、`by_strike.csv` |
+| 図6 保険料の計算と、手で計算する手順 | `worked_example.csv` |
+| 図8 430回の1年間の損益 | `fig5_history.png` |
+| 図9 2008年と2020年 | `fig6_2008_2020.png` |
 
-`fig2_strikes.png` と `fig4_vix.png` は、記事には載せていない図である。
+記事の図1〜6はスライドで、`results/` の図と見た目は違うが、数字は同じである。図1・2・4（要点、言葉の対応、最大の損失の式）と図7（シミュレーターの画面）は、`results/` にはない。`fig4_vix.png` は、記事には載せていない図である。
 
 ### 実験4と5の前提
 
