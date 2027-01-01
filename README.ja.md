@@ -60,6 +60,7 @@ READMEを更新する場合は、英語版と日本語版の実験目的、正�
 | `lab_13` | トレンドとドリフト：ドリフト抽出の数学的限界 | 外部データなし。固定シードの人工市場 | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 | `lab_14` | 有名なテクニカル13手法のFXシミュレーション（4市場・156通り） | USDJPY / EURUSD / EURJPY / AUDUSD 60分足（価格データは含まない） | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
 | `lab_15` | ボラティリティの予測と使い方（持つ量・損切り幅・配分・オプション） | 米国株（市場全体） / S&P 500 / QQQ / DAX / 為替 / BTC / VIX の日次データと、為替の60分足（価格データは含まない） | [README](lab_15/README.md) | [日本語](lab_15/README.ja.md) | `lab_15/results/` |
+| `lab_16` | プット保険シミュレーター（プット1回分の保険料と守れる範囲） | CSVなし。単体HTMLツール | [README](lab_16/README.md) | [日本語](lab_16/README.ja.md) | `lab_16/put_price_tool.html` |
 
 ## lab_1 概要
 
@@ -315,6 +316,22 @@ EURUSD と USDJPY を対象に、2年金利差が価格トレンドをどこま�
 | 正本出力 | `lab_15/results/` |
 | 位置づけ | ボラティリティ予測の使い道の教育用の検証。売買戦略の提案ではない |
 
+## lab_16 概要
+
+`lab_16` は、準備中の連載記事「プットオプションを株の保険として使う」の第1回に対応するラボである。
+
+S&P 500の株をプットオプションで1回だけ守ると、保険料がいくらで、損失がどこで止まるかを、つまみを動かして試せる。値段はVIXから推定したモデル価格で、実際の気配値ではない。
+
+| 項目 | 内容 |
+|---|---|
+| 詳細説明 | [lab_16/README.ja.md](lab_16/README.ja.md) |
+| 英語版 | [lab_16/README.md](lab_16/README.md) |
+| HTMLツール | `lab_16/put_price_tool.html` |
+| 照合スクリプト | `lab_16/check_prices.py` |
+| 入力データ | なし |
+| 正本出力 | 単体HTMLツール |
+| 位置づけ | オプションを保険として理解するための教育用ツール。売買戦略の提案ではない |
+
 ## 使い方
 
 英語圏の読者は、各ラボの `README.md` を読む。
@@ -335,6 +352,7 @@ sed -n '1,220p' lab_12/README.md
 sed -n '1,220p' lab_13/README.md
 sed -n '1,220p' lab_14/README.md
 sed -n '1,220p' lab_15/README.md
+sed -n '1,220p' lab_16/README.md
 ```
 
 日本語記事や日本語での作業では、各ラボの `README.ja.md` を読む。
@@ -355,6 +373,7 @@ sed -n '1,220p' lab_12/README.ja.md
 sed -n '1,220p' lab_13/README.ja.md
 sed -n '1,220p' lab_14/README.ja.md
 sed -n '1,220p' lab_15/README.ja.md
+sed -n '1,220p' lab_16/README.ja.md
 ```
 
 実験を再生成する場合も、各ラボREADMEに記載されたコマンドを正本とする。
@@ -475,6 +494,12 @@ python3 lab_15/run_all.py
 
 図・CSV・スクリプトごとのログは `lab_15/results/` に直接出力される。
 
+`lab_16` は `lab_16/put_price_tool.html` をブラウザーで直接開く。値段の照合には、Pythonの標準ライブラリとNode.jsを使う。
+
+```bash
+python3 lab_16/check_prices.py
+```
+
 スクリプトが `--output-dir` や `--outdir` を提供している場合は、既存の正本出力を壊さず試すために一時ディレクトリへ出力する。
 
 ## 管理方針
@@ -484,5 +509,5 @@ python3 lab_15/run_all.py
 - ルート README は索引とラボ一覧に限定する。
 - 実験の詳細、再現コマンド、主要結果、注意点は各 `lab_xxx/README.md` と `lab_xxx/README.ja.md` に書く。
 - コードから再生成できる成果物は、各ラボ内の専用出力ディレクトリにまとめる。
-- 新しい記事・実験を追加する場合は、`lab_16`、`lab_17` のように新しいディレクトリを作る。
+- 新しい記事・実験を追加する場合は、`lab_17`、`lab_18` のように新しいディレクトリを作る。
 - 記事本文に使う数値は、各ラボの正本出力CSV、JSON、Markdownから引用する。

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>プット保険シミュレーター ― プットの値段</title>
+<meta name="description" content="S&amp;P 500の株をプットオプションで1回だけ守ると、保険料がいくらで、損失がどこで止まるかを試す教育用の計算ツール。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 文字の形だけを読み込む。つながらない時は手元の文字で表示する -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500&display=swap">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#dff1f7, #06222e); --panel: light-dark(#fff, #0c3141);
+  --ink: light-dark(#06222e, #e9f6fb); --sub: light-dark(#3b5f6e, #9dc0cd); --rule: light-dark(#b3d5e1, #1f4d60);
+  --hot: light-dark(#f01a6d, #ff4d92); --hot-text: light-dark(#c9085a, #ff86b4); --top: light-dark(#06222e, #03161f);
+  --gap: max(4.5vw, 16px, calc((100vw - 1240px) / 2));
+  --body: Inter, "Hiragino Sans", "Noto Sans JP", sans-serif; --num: "Space Grotesk", "Hiragino Sans", "Noto Sans JP", sans-serif;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 var(--body); overflow-x: clip; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+
+header { background: var(--top); color: #fff; padding: clamp(18px, 2.4vw, 30px) var(--gap); }
+header h1 { font: 500 clamp(24px, 3.4vw, 38px)/1.15 var(--num); margin: 0 0 6px; text-wrap: balance; }
+header p { color: #b9d7e2; font-size: 14px; max-width: 60em; }
+main { padding-block: clamp(24px, 3vw, 40px) 48px; }
+h2 { font: 500 clamp(25px, 3.2vw, 38px)/1.2 var(--num); margin: 0; padding-inline: var(--gap); text-wrap: balance; }
+
+/* 左に結果と図、右に入力 */
+.board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); gap: 0 clamp(20px, 2.6vw, 40px); padding-inline: var(--gap); margin-top: clamp(20px, 2.4vw, 32px); }
+.nums { display: flex; flex-wrap: wrap; gap: 14px 26px; }
+.nums > div { flex: 1 1 118px; }
+.nums > .main + div { flex-basis: 158px; }
+.nums b { display: block; font: 500 clamp(21px, 2.1vw, 27px)/1.2 var(--num); white-space: nowrap; }
+.nums span { display: block; font-size: 13px; line-height: 1.45; color: var(--sub); margin-top: 3px; }
+.out .main { flex: 1 0 100%; display: flex; align-items: end; gap: 16px; padding-bottom: 14px; border-bottom: 1.5px solid var(--ink); }
+.out .main b { font-size: clamp(44px, 6vw, 76px); line-height: .95; letter-spacing: -.045em; color: var(--hot); }
+.out .main span { font-size: 15px; max-width: 11em; margin: 0 0 .5em; }
+.cap { font-weight: 600; line-height: 1.3; margin-block: 30px 2px; }
+.key { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 14px; min-height: 46px; align-content: end; font-variant-numeric: tabular-nums; }
+.key i { display: inline-block; width: 18px; border-top: 4px solid; vertical-align: middle; margin-right: 7px; }
+svg { display: block; width: 100%; touch-action: pan-y; }
+svg text { fill: var(--sub); font-size: 13px; }
+svg .grid { stroke: var(--rule); }
+svg .zero { stroke: var(--ink); stroke-width: 1.5; }
+svg path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+svg .mark { stroke: var(--ink); }
+svg circle { stroke: var(--bg); stroke-width: 2; }
+
+/* 入力 */
+aside { align-self: start; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; scrollbar-width: thin; background: var(--panel); border-radius: 16px; padding: 20px; }
+.form { display: grid; gap: 13px; }
+label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 148px); gap: 4px 12px; align-items: center; font-size: 14px; line-height: 1.4; }
+label.range { grid-template-columns: minmax(0, 1fr) auto; }
+label.range input { grid-column: 1 / -1; }
+output { font: 500 19px/1.2 var(--num); font-feature-settings: "palt"; }
+input, select { font: inherit; font-size: 16px; color: inherit; background: var(--bg); border: 1.5px solid transparent; border-radius: 10px; min-height: 44px; width: 100%; padding: 4px 12px; }
+input:hover, select:hover { border-color: var(--sub); }
+option { color: CanvasText; background: Canvas; }
+input[type=range] { appearance: none; background: transparent; border: 0; padding: 0; min-height: 32px; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--hot) var(--p, 50%), var(--rule) var(--p, 50%)); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 24px; height: 24px; margin-top: -8px; border-radius: 50%; background: var(--ink); border: 4px solid var(--panel); box-shadow: 0 0 0 1.5px var(--ink); }
+input[type=range]::-moz-range-track { height: 8px; border-radius: 8px; background: var(--rule); }
+input[type=range]::-moz-range-progress { height: 8px; border-radius: 8px; background: var(--hot); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--ink); border: 4px solid var(--panel); box-shadow: 0 0 0 1.5px var(--ink); }
+button { font: 600 15px/1.25 var(--body); color: var(--ink); background: transparent; border: 1.5px solid color-mix(in srgb, var(--ink) 38%, transparent); border-radius: 99px; min-height: 44px; padding: 6px 18px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+
+/* 開け閉めする部分と表 */
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-weight: 600; min-height: 44px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-right: 4px; border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg; translate: 0 -3px; }
+details[open] > summary::after { rotate: 225deg; translate: 0 2px; }
+.fine { border-top: 1px solid var(--rule); }
+.fine summary { font-size: 15px; }
+.fine > div { display: grid; gap: 12px; padding-top: 4px; }
+.more { margin: clamp(32px, 4vw, 56px) var(--gap) 0; border-bottom: 1.5px solid var(--ink); }
+.more > details { border-top: 1.5px solid var(--ink); }
+.more > details > summary { font-size: clamp(17px, 1.7vw, 20px); min-height: 60px; }
+.more > details > div { padding-bottom: 28px; }
+.note { font-size: 14px; line-height: 1.75; color: var(--sub); max-width: 60em; }
+.scroll { overflow-x: auto; }
+.scroll + .note, .note + .quote { margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+th { font-size: 13px; line-height: 1.4; color: var(--sub); font-weight: 400; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; }
+.quote { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 20px 40px; }
+.quote .form { background: var(--panel); border-radius: 16px; padding: 18px; align-self: start; }
+.say { font-weight: 600; font-size: clamp(17px, 1.7vw, 20px); line-height: 1.5; margin-bottom: 10px; }
+.bad { color: var(--hot-text); }
+footer { padding: 20px var(--gap) 40px; color: var(--sub); font-size: 14px; border-top: 1px solid var(--rule); }
+footer li + li { margin-top: 5px; }
+footer ul { margin: 0 0 12px; padding-left: 1.3em; max-width: 60em; }
+
+@media (max-width: 860px) {
+  .board, .quote { grid-template-columns: minmax(0, 1fr); }
+  aside { position: static; max-height: none; margin-top: 24px; }
+}
+@media (max-width: 600px) { .out .main span { max-width: 9em; font-size: 14px; } table { font-size: 13.5px; } th, td { padding-inline: 5px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>プット保険シミュレーター</h1>
+  <p>S&amp;P 500の株をプットオプションで1回だけ守ると、どうなるかを試す教育用の計算ツールです。プットの値段はVIXから推定したモデル価格で、実際の気配値ではありません。</p>
+</header>
+
+<main>
+  <h2>プットを1回買うと、いくらでどれだけ守れるか</h2>
+  <div class="board">
+    <div class="out">
+      <div class="nums" id="summary"></div>
+      <p class="cap">株価の変化と資産の損益（%）</p>
+      <div class="key" id="legend"></div>
+      <svg id="chart" height="360" role="img" aria-label="株価の変化と資産の損益。株だけ、満期、選んだ日の3本の線"></svg>
+    </div>
+    <aside>
+      <div class="form">
+        <label>守る株の額（ドル）<input id="amount" type="number" inputmode="decimal" min="100" max="1000000000" step="any" value="10000"></label>
+        <label class="range">行使価格（株価の何%下）<output id="strikeOut" for="strike"></output><input id="strike" type="range" min="1" max="40" value="20"></label>
+        <label class="range">期間<output id="daysOut" for="days"></output><input id="days" type="range" min="14" max="365" value="180"></label>
+        <label class="range">今のVIX<output id="vixOut" for="vix"></output><input id="vix" type="range" min="9" max="80" value="22"></label>
+        <label class="range">買ってから何日後を見るか<output id="elapsedOut" for="elapsed"></output><input id="elapsed" type="range" min="0" max="365" value="60"></label>
+        <details class="fine"><summary>細かい設定</summary><div>
+          <label>株が1%下がるとVIXは何点上がるか<input id="vixBeta" type="number" inputmode="decimal" min="0" max="5" step="any" value="1.5"></label>
+          <label>さらに下のプットを売る<select id="sellPut"><option value="0">売らない</option><option value="10">10%下</option><option value="15">15%下</option><option value="20">20%下</option></select></label>
+          <label>上のコールを売る<select id="sellCall"><option value="0">売らない</option><option value="5">5%上</option><option value="10">10%上</option><option value="15">15%上</option></select></label>
+          <label>S&amp;P 500<input id="spot" type="number" inputmode="decimal" min="100" max="100000" step="any" value="7345"></label>
+          <label>短期金利（%）<input id="rate" type="number" inputmode="decimal" min="0" max="20" step="any" value="4.3"></label>
+          <label>配当利回り（%）<input id="dividend" type="number" inputmode="decimal" min="0" max="10" step="any" value="1.1"></label>
+        </div></details>
+        <button type="button" id="reset">初期設定に戻す</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="more">
+    <details open><summary>株価と日数を変えた時の資産の損益（%）</summary><div>
+      <div class="scroll"><table id="grid"></table></div>
+      <p class="note">株と保険の合計。株価が下がるとVIXも上がる設定で計算し、配当と利息は含みません。</p>
+    </div></details>
+    <details><summary>オプションの中身（変動率、デルタなど）</summary><div>
+      <div class="scroll"><table id="greeks"></table></div>
+      <p class="note" id="greeksNote"></p>
+    </div></details>
+    <details><summary>実際の気配値と比べる</summary><div>
+      <p class="note">取引画面で見たXSPのプットの買値と売値を入れます。S&amp;P 500、行使価格、期間、VIXは、このページの入力欄を同じ条件に合わせてください（S&amp;P 500は「細かい設定」の中）。</p>
+      <div class="quote">
+        <div class="form">
+          <label>買値（ドル）<input id="bid" type="number" inputmode="decimal" min="0" max="100000" step="any"></label>
+          <label>売値（ドル）<input id="ask" type="number" inputmode="decimal" min="0" max="100000" step="any"></label>
+        </div>
+        <div><p class="say" id="quoteSay"></p><div class="nums" id="quoteNums"></div></div>
+      </div>
+    </div></details>
+  </div>
+</main>
+
+<footer>
+  <ul>
+    <li>値段は、VIXから推定した変動率をブラック・ショールズ式に入れて計算しています。実際の気配値とは違います。1年物の値段は、実際の気配値と照合していません。</li>
+    <li>S&amp;P 500、金利、配当利回りの初期値は、2026年11月30日ごろの水準です。自動では更新されません。</li>
+    <li>売買の手数料、税金、為替は含みません。入力した値は、このページの外へ送られません。</li>
+    <li>学習と研究のための資料で、投資の助言ではありません。</li>
+  </ul>
+  <p>計算の説明: <a href="https://github.com/tikeda123/article_lab/blob/main/lab_16/README.ja.md">article_lab / lab_16</a></p>
+</footer>
+
+<script id="model">
+// ---- 値段のモデル（画面に依存しない。check_prices.py もこの部分だけを取り出して使う） ----
+const MODEL = {
+  LONG_VOL: 0.23, LONG_SPEED: 3,        // 長期の変動率の水準と、そこへ近づく速さ
+  SKEW_A: 0.9, SKEW_B: -0.195,          // 行使価格が株価から離れるほど割高になる度合い
+  V3_C0: 0.048324, V3_C1: 0.842999,     // VIXから、約3か月分のVIX3Mを推定する式
+};
+
+// 標準正規分布の累積（West の倍精度近似）
+function normCdf(x) {
+  const z = Math.abs(x);
+  let c = 0;
+  if (z <= 37) {
+    const e = Math.exp(-z * z / 2), poly = (...k) => k.reduce((a, b) => a * z + b);
+    if (z < 7.07106781186547) {
+      c = e * poly(0.0352624965998911, 0.700383064443688, 6.37396220353165, 33.912866078383, 112.079291497871, 221.213596169931, 220.206867912376)
+        / poly(0.0883883476483184, 1.75566716318264, 16.064177579207, 86.7807322029461, 296.564248779674, 637.333633378831, 793.826512519948, 440.413735824752);
+    } else {
+      c = e / (z + 1 / (z + 2 / (z + 3 / (z + 4 / (z + 0.65))))) / 2.506628274631;
+    }
+  }
+  return x > 0 ? 1 - c : c;
+}
+
+const vix3mOf = vix => MODEL.V3_C0 + MODEL.V3_C1 * vix;
+
+// その期間と行使価格に合う変動率。vix は 0.22 の形
+function impliedVol(S, K, days, vix) {
+  const t = Math.max(days, 1) / 365, t1 = 30 / 365, t3 = 93 / 365, vix3m = vix3mOf(vix);
+  let base;
+  if (t > t3) { // 93日より先は、長期の水準へ近づける
+    const h = u => (1 - Math.exp(-MODEL.LONG_SPEED * u)) / (MODEL.LONG_SPEED * u);
+    base = Math.sqrt(MODEL.LONG_VOL ** 2 + (vix3m ** 2 - MODEL.LONG_VOL ** 2) * h(t) / h(t3));
+  } else {      // 30日と93日の間をつなぐ
+    const x = Math.max(t, t1), w1 = vix ** 2 * t1, w3 = vix3m ** 2 * t3;
+    base = Math.sqrt((w1 + (w3 - w1) * (x - t1) / (t3 - t1)) / x);
+  }
+  const skew = MODEL.SKEW_A + MODEL.SKEW_B * Math.log(K / S) / (base * Math.sqrt(Math.max(t, 7 / 365)));
+  return base * Math.min(2.5, Math.max(0.5, skew));
+}
+
+// ブラック・ショールズ式。type: 'put' か 'call'。volCut: 変動率をこの分だけ低くする（気配値との比較で使う）
+function optionPrice(type, S, K, days, vix, r, q, volCut = 0) {
+  const sign = type === 'put' ? -1 : 1;
+  if (days <= 0) return Math.max(sign * (S - K), 0);
+  const t = Math.max(days, 1) / 365;
+  let vol = impliedVol(S, K, days, vix);
+  if (volCut) vol = Math.max(vol - volCut, 0.04);
+  const s = vol * Math.sqrt(t), d1 = (Math.log(S / K) + (r - q) * t) / s + s / 2, d2 = d1 - s;
+  return sign * (S * Math.exp(-q * t) * normCdf(sign * d1) - K * Math.exp(-r * t) * normCdf(sign * d2));
+}
+
+// 株1に、プットなどを付けた時の損益。c: {spot, strike(0.2=20%下), days, vix, rate, dividend, vixBeta, sellPut, sellCall}
+function hedge(c) {
+  const legs = [{ name: 'プットを買う', type: 'put', K: c.spot * (1 - c.strike), side: 1 }];
+  if (c.sellPut && c.strike + c.sellPut < 0.95) legs.push({ name: 'プットを売る', type: 'put', K: c.spot * (1 - c.strike - c.sellPut), side: -1 });
+  if (c.sellCall) legs.push({ name: 'コールを売る', type: 'call', K: c.spot * (1 + c.sellCall), side: -1 });
+  const legPrice = (leg, S, days, vix) => optionPrice(leg.type, S, leg.K, days, vix, c.rate, c.dividend);
+  const value = (S, days, vix) => legs.reduce((sum, leg) => sum + leg.side * legPrice(leg, S, days, vix), 0);
+  const premium = value(c.spot, c.days, c.vix);
+  // 株価が move（-0.2 = 20%下）動いた時のVIX。上げた時の下がり方は、下げた時の上がり方の0.3倍
+  const vixAfter = move => move ? Math.min(Math.max(0.9, c.vix), Math.max(Math.min(0.1, c.vix), c.vix - move * c.vixBeta * (move < 0 ? 1 : 0.3))) : c.vix;
+  // 買ってから elapsed 日後の、株と保険の合計の損益（%）
+  const profit = (move, elapsed) => 100 * (move + (value(c.spot * (1 + move), c.days - elapsed, vixAfter(move)) - premium) / c.spot);
+  return { legs, legPrice, premium, profit };
+}
+</script>
+
+<script>
+// ---- 画面 ----
+const $ = id => document.getElementById(id);
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const fmt = (x, d = 1) => (+x.toFixed(d) === 0 ? 0 : x).toLocaleString('ja-JP', { minimumFractionDigits: d, maximumFractionDigits: d }).replace('-', '−');
+const signed = (x, d = 1) => (+x.toFixed(d) > 0 ? '+' : '') + fmt(x, d);
+// 空欄や範囲の外の値は、初期値か範囲の端に直して計算する
+const read = id => { const e = $(id), x = parseFloat(e.value); return clamp(Number.isFinite(x) ? x : parseFloat(e.defaultValue) || 0, +e.min, +e.max); };
+const numsHtml = rows => rows.map(([value, text], i) => `<div${i ? '' : ' class="main"'}><b>${value}</b><span>${text}</span></div>`).join('');
+
+function conditions() {
+  return { spot: read('spot'), strike: read('strike') / 100, days: read('days'), vix: read('vix') / 100, rate: read('rate') / 100, dividend: read('dividend') / 100, vixBeta: read('vixBeta'), sellPut: $('sellPut').value / 100, sellCall: $('sellCall').value / 100 };
+}
+
+function update() {
+  $('elapsed').max = read('days');
+  const c = conditions(), amount = read('amount'), elapsed = Math.min(read('elapsed'), c.days), h = hedge(c), S = c.spot, cost = 100 * h.premium / S;
+  const dayName = elapsed >= c.days ? '満期' : elapsed + '日後';
+  $('strikeOut').textContent = `${fmt(100 * c.strike, 0)}%下（${fmt(S * (1 - c.strike), 0)}）`;
+  $('daysOut').textContent = c.days + '日';
+  $('vixOut').textContent = fmt(100 * c.vix, 0);
+  $('elapsedOut').textContent = dayName;
+  document.querySelectorAll('input[type=range]').forEach(e => e.style.setProperty('--p', 100 * (e.value - e.min) / (e.max - e.min || 1) + '%'));
+
+  $('summary').innerHTML = numsHtml([
+    [fmt(h.premium / S * amount, 0) + 'ドル', (h.legs.length > 1 ? '差し引きの保険料' : '保険料') + `（株の額の${fmt(cost, 2)}%${cost < 0 ? '。受け取る側' : ''}）`],
+    [fmt(cost * 365 / c.days) + '%', '同じ値段で買い続けた時の年間の費用'],
+    [fmt(-h.profit(-0.3, c.days)) + '%', '満期に株価が30%下の時の損失'],
+    [signed(cost) + '%', '満期に損をしないために必要な株価の変化'],
+  ]);
+  drawChart(h, c, elapsed, dayName);
+  drawGrid(h, c);
+  drawGreeks(h, c, amount);
+  compareQuote(c);
+}
+
+// 図: 横軸は株価の変化 −45%〜+20%（0.5%刻み）、縦軸は損益
+const MOVES = Array.from({ length: 131 }, (_, i) => (i / 2 - 45) / 100), AT = 50; // AT: 最初に示す位置（−20%）
+function drawChart(h, c, elapsed, dayName) {
+  const svg = $('chart'), W = svg.clientWidth;
+  if (!W) return;
+  const H = 360, R = 50, T = 14, B = 30, lo = -45, hi = 20, X = i => (W - R) * i / (MOVES.length - 1), Y = v => T + (H - T - B) * (hi - clamp(v, lo, hi)) / (hi - lo);
+  const lines = [
+    { name: '株だけ', color: 'var(--sub)', y: MOVES.map(x => 100 * x) },
+    { name: '満期', color: 'var(--ink)', y: MOVES.map(x => h.profit(x, c.days)) },
+    { name: dayName, color: 'var(--hot)', y: MOVES.map(x => h.profit(x, elapsed)) },
+  ];
+  const ticks = W < 480 ? [-40, -20, 0, 20] : [-40, -30, -20, -10, 0, 10, 20];
+  svg.innerHTML = [-40, -30, -20, -10, 0, 10, 20].map(v => `<line class="${v ? 'grid' : 'zero'}" x1="0" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${W - R + 8}" y="${Y(v) + 4}">${fmt(v, 0)}%</text>`).join('')
+    + ticks.map(v => `<text x="${X((v + 45) * 2)}" y="${H - 8}" text-anchor="middle">${signed(v, 0)}%</text>`).join('')
+    + lines.map(l => `<path d="M${l.y.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L')}" style="stroke:${l.color}"/>`).join('')
+    + `<line class="mark" y1="${T}" y2="${H - B}"/>` + lines.map(l => `<circle r="5" style="fill:${l.color}"/>`).join('');
+  const mark = svg.querySelector('.mark'), dots = svg.querySelectorAll('circle');
+  const show = (i, touching) => {
+    mark.style.display = touching ? '' : 'none';
+    mark.setAttribute('x1', X(i)); mark.setAttribute('x2', X(i));
+    lines.forEach((l, j) => { dots[j].setAttribute('cx', X(i)); dots[j].setAttribute('cy', Y(l.y[i])); });
+    $('legend').innerHTML = `<span><b>株価 ${signed(100 * MOVES[i], 0)}%</b></span>` + lines.map(l => `<span><i style="border-color:${l.color}"></i>${l.name} <b>${signed(l.y[i])}%</b></span>`).join('');
+  };
+  svg.onpointermove = svg.onpointerdown = e => show(Math.round(clamp((e.clientX - svg.getBoundingClientRect().left) / (W - R), 0, 1) * (MOVES.length - 1)), true);
+  svg.onpointerleave = () => show(AT, false);
+  show(AT, false);
+}
+
+const tableHtml = (head, rows) => `<thead><tr>${head.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.join('')}</tr>`).join('')}</tbody>`;
+function drawGrid(h, c) {
+  const days = [0, .25, .5, .75, 1].map(x => Math.round(c.days * x));
+  $('grid').innerHTML = tableHtml(['株価', ...days.map((d, i) => i === 0 ? '直後' : i === 4 ? '満期' : d + '日後')],
+    [.1, 0, -.05, -.1, -.2, -.3, -.4].map(move => [`<td>${signed(100 * move, 0)}%</td>`, ...days.map(d => {
+      const v = h.profit(move, d);
+      return `<td style="background:color-mix(in srgb,var(--hot) ${clamp(-v * 1.3, 0, 42).toFixed(0)}%,transparent)">${signed(v)}</td>`;
+    })]));
+}
+
+function drawGreeks(h, c, amount) {
+  const S = c.spot, step = S * .005, td = x => `<td>${x}</td>`;
+  $('greeks').innerHTML = tableHtml(['', '行使価格', '変動率', '値段（指数）', '金額（ドル）', 'デルタ', 'ガンマ', 'ベガ（ドル）', 'シータ（ドル）'], h.legs.map(leg => {
+    const p = h.legPrice(leg, S, c.days, c.vix), up = h.legPrice(leg, S + step, c.days, c.vix), down = h.legPrice(leg, S - step, c.days, c.vix), money = x => leg.side * x / S * amount;
+    return [leg.name, fmt(leg.K, 0), fmt(100 * impliedVol(S, leg.K, c.days, c.vix)) + '%', fmt(p), fmt(money(p)), signed(leg.side * (up - down) / 2 / step, 2), signed(leg.side * 100 * (up - 2 * p + down) / step ** 2 * S / 100, 2),
+      signed(money(h.legPrice(leg, S, c.days, c.vix + .01) - p), 2), signed(money(h.legPrice(leg, S, c.days - 1, c.vix) - p), 2)].map(td);
+  }));
+  const one = S * 10; // XSP 1枚 = S&P 500の10分の1 × 100
+  $('greeksNote').textContent = `デルタは株価1に対する変化、ガンマは株価1%ごとのデルタの変化、ベガはVIXが1点上がった時、シータは1日過ぎた時の変化です。小口のXSPでも1枚で約${fmt(one, 0)}ドルの株を守る大きさなので、この額に合うのは${fmt(amount / one, 2)}枚分です。1枚未満には分けられません。`;
+}
+
+// 実際の気配値との差を、変動率の差に直す（XSPの値段は、S&P 500で計算した値段の10分の1）
+function compareQuote(c) {
+  const bid = 10 * (parseFloat($('bid').value) || 0), ask = 10 * (parseFloat($('ask').value) || 0), K = c.spot * (1 - c.strike), mid = (bid + ask) / 2;
+  const price = cut => optionPrice('put', c.spot, K, c.days, c.vix, c.rate, c.dividend, cut);
+  let lo = -1, hi = .5;
+  if (!(bid > 0 && ask >= bid) || mid >= price(lo) || mid <= price(hi)) {
+    $('quoteSay').textContent = '買値と売値を入れると、モデルの値段との差を計算します。行使価格や期間が、このページの入力欄と違うと、正しく比べられません。';
+    $('quoteNums').innerHTML = '';
+    return;
+  }
+  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2; if (price(m) > mid) lo = m; else hi = m; }
+  const gap = -50 * (lo + hi); // 変動率の差（点）。プラスなら実際の方が高い
+  $('quoteSay').innerHTML = Math.abs(gap) > 15 ? `<span class="bad">モデルとの差が変動率で${fmt(Math.abs(gap), 0)}点あり、大きすぎます。</span>行使価格と期間、値段の単位を確かめてください。SPXの値段なら、XSPはその10分の1です。`
+    : Math.abs(gap) < 1 ? '実際の気配値とモデルの差は、変動率で1点未満です。' : `実際の気配値は、モデルより変動率で${fmt(Math.abs(gap))}点${gap > 0 ? '高い' : '安い'}値段です。`;
+  $('quoteNums').innerHTML = numsHtml([[fmt(mid / 10, 2) + 'ドル', '実際の中値'], [fmt(price(0) / 10, 2) + 'ドル', `モデルの値段（XSPの行使価格${fmt(K / 10, 0)}）`], [signed(gap) + '点', '変動率の差'], [fmt(100 * (ask - bid) / 2 / mid) + '%', '売買の幅（片側、中値に対して）']]);
+}
+
+document.querySelectorAll('input, select').forEach(e => e.addEventListener('input', update));
+$('reset').onclick = () => {
+  $('elapsed').max = 365;
+  document.querySelectorAll('input').forEach(e => e.value = e.defaultValue);
+  document.querySelectorAll('select').forEach(e => e.selectedIndex = 0);
+  update();
+};
+new ResizeObserver(update).observe($('chart'));
+update();
+</script>
+</body>
+</html>

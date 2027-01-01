@@ -60,6 +60,7 @@ The root README should not duplicate full experiment procedures. It should point
 | `lab_13` | Trend vs. drift: mathematical limits of drift extraction | No external data; fixed-seed synthetic markets | [README](lab_13/README.md) | [日本語](lab_13/README.ja.md) | `lab_13/results/` |
 | `lab_14` | FX simulation of 13 famous technical methods (4 markets, 156 combinations) | USDJPY / EURUSD / EURJPY / AUDUSD 60-minute bars (price files not included) | [README](lab_14/README.md) | [日本語](lab_14/README.ja.md) | `lab_14/results/` |
 | `lab_15` | Volatility forecasts and how to use them (position size, stop width, allocation, options) | Daily data for the US stock market, S&P 500, QQQ, DAX, FX, BTC, and VIX, plus 60-minute FX bars (price files not included) | [README](lab_15/README.md) | [日本語](lab_15/README.ja.md) | `lab_15/results/` |
+| `lab_16` | Put insurance simulator: what one put costs and how much it protects | No CSV; standalone HTML tool | [README](lab_16/README.md) | [日本語](lab_16/README.ja.md) | `lab_16/put_price_tool.html` |
 
 ## lab_1 Summary
 
@@ -309,6 +310,22 @@ The lab also tests other uses: stop width and position size, allocation across m
 | Canonical output | `lab_15/results/` |
 | Role | Educational test of what volatility forecasts are good for, not a trading strategy |
 
+## lab_16 Summary
+
+`lab_16` supports the first part of a Japanese article series in preparation, "プットオプションを株の保険として使う" (Using put options as insurance for stocks).
+
+The tool shows, by moving sliders, what it costs to protect an S&P 500 stock position with a single put option and where the loss stops. Prices come from a model based on the VIX, not from market quotes.
+
+| Item | Content |
+|---|---|
+| Details | [lab_16/README.md](lab_16/README.md) |
+| Japanese | [lab_16/README.ja.md](lab_16/README.ja.md) |
+| HTML tool | `lab_16/put_price_tool.html` |
+| Check script | `lab_16/check_prices.py` |
+| Input data | None |
+| Canonical output | Standalone HTML tool |
+| Role | Educational tool for understanding options as insurance, not a trading strategy |
+
 ## Usage
 
 Start with the README for the lab you want to inspect.
@@ -329,6 +346,7 @@ sed -n '1,220p' lab_12/README.md
 sed -n '1,220p' lab_13/README.md
 sed -n '1,220p' lab_14/README.md
 sed -n '1,220p' lab_15/README.md
+sed -n '1,220p' lab_16/README.md
 ```
 
 Use the Japanese files when working directly with the Japanese Qiita article text.
@@ -349,6 +367,7 @@ sed -n '1,220p' lab_12/README.ja.md
 sed -n '1,220p' lab_13/README.ja.md
 sed -n '1,220p' lab_14/README.ja.md
 sed -n '1,220p' lab_15/README.ja.md
+sed -n '1,220p' lab_16/README.ja.md
 ```
 
 For regeneration, use the commands documented in each lab README.
@@ -469,6 +488,12 @@ python3 lab_15/run_all.py
 
 The runner writes figures, CSVs, and per-script logs directly to `lab_15/results/`.
 
+For `lab_16`, open `lab_16/put_price_tool.html` directly in a browser. The price check needs only the Python standard library and Node.js.
+
+```bash
+python3 lab_16/check_prices.py
+```
+
 When a script exposes `--output-dir` or `--outdir`, write to a temporary output directory instead of overwriting canonical outputs.
 
 ## Maintenance Policy
@@ -478,5 +503,5 @@ When a script exposes `--output-dir` or `--outdir`, write to a temporary output 
 - Keep the root README focused on the index and lab list.
 - Put experiment details, reproduction commands, current results, and caveats in each lab README.
 - Store regenerable outputs in a dedicated output path inside each lab.
-- Add new articles or experiments as `lab_16`, `lab_17`, and so on.
+- Add new articles or experiments as `lab_17`, `lab_18`, and so on.
 - Cite article numbers from canonical output CSV, JSON, or Markdown files, not from hand-written summaries alone.
