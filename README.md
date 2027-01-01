@@ -326,6 +326,7 @@ The tool shows, by moving sliders, what it costs to protect an S&P 500 stock pos
 | Check script | `lab_16/check_prices.py` |
 | Input data | S&P 500, VIX, VIX3M, Treasury bill yield, and dividends. Not included because they may not be redistributed; `lab_16/get_data.py` downloads them (`lab_16/data/README.md`) |
 | Canonical output | Standalone HTML tool and `lab_16/results/` |
+| Article manuscript | `lab_16/article/put_insurance_part1_qiita.md` (figures in `lab_16/article/images/`) |
 | Role | Educational tool for understanding options as insurance, not a trading strategy |
 
 ## Usage

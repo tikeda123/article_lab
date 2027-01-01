@@ -2,7 +2,7 @@
 
 日本語: [README.ja.md](README.ja.md)
 
-An educational lab on what it costs to protect an S&P 500 stock position with a single put option, and where the loss stops. It contains a tool that runs in the browser, plus the code and results of experiments on past markets. It supports the first part of a Japanese article series in preparation, "プットオプションを株の保険として使う" (Using put options as insurance for stocks).
+An educational lab on what it costs to protect an S&P 500 stock position with a single put option, and where the loss stops. It contains a tool that runs in the browser, plus the code and results of experiments on past markets. It supports the first part of a Japanese article series in preparation, "プットオプションを株の保険として使う" (Using put options as insurance for stocks). The manuscript is in [article/put_insurance_part1_qiita.md](article/put_insurance_part1_qiita.md).
 
 This is not a trading strategy or investment advice. Prices come from a model based on the VIX. They are not market quotes.
 
@@ -32,6 +32,8 @@ It runs in the browser. Nothing needs to be installed and no market data is requ
 | `model.py` | The pricing model and the calculation for one purchase |
 | `v01_data_check.py` to `v05_article_numbers.py` | Data check, tables, past-market experiments, figures, and a check of the article's numbers |
 | `results/` | Results: CSV files, figures, and script output |
+| `article/put_insurance_part1_qiita.md` | Manuscript of the first article in Japanese (before posting to Qiita) |
+| `article/images/` | Figures 1 to 9 of the manuscript |
 | `data/README.md` | Where the data come from and how they are built |
 | `README.md` / `README.ja.md` | Documentation (English / Japanese) |
 
@@ -152,7 +154,7 @@ The figures and numbers in the article are in these files.
 | Figure 8: one-year results of the 430 cases | `fig5_history.png` |
 | Figure 9: 2008 and 2020 | `fig6_2008_2020.png` |
 
-Figures 1 to 6 in the article are slides. They look different from the figures in `results/`, but the numbers are the same. Figures 1, 2, and 4 (key points, matching insurance terms, and the maximum loss formula) and Figure 7 (a screenshot of the simulator) are not in `results/`. `fig4_vix.png` is an extra figure that is not in the article.
+Figures 1 to 6 in the article are slides. They look different from the figures in `results/`, but the numbers are the same. Figures 1, 2, and 4 (key points, matching insurance terms, and the maximum loss formula) and Figure 7 (a screenshot of the simulator) are not in `results/`. All figures of the manuscript are in `article/images/`. `fig4_vix.png` is an extra figure that is not in the article.
 
 ### Assumptions in experiments 4 and 5
 

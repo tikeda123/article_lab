@@ -332,6 +332,7 @@ S&P 500の株をプットオプションで1回だけ守ると、保険料がい
 | 照合スクリプト | `lab_16/check_prices.py` |
 | 入力データ | S&P 500、VIX、VIX3M、短期国債の利回り、配当。再配布できないため含まない。`lab_16/get_data.py` で取得する（`lab_16/data/README.md`） |
 | 正本出力 | 単体HTMLツールと `lab_16/results/` |
+| 記事の原稿 | `lab_16/article/put_insurance_part1_qiita.md`（図は `lab_16/article/images/`） |
 | 位置づけ | オプションを保険として理解するための教育用ツール。売買戦略の提案ではない |
 
 ## 使い方
