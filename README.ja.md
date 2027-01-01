@@ -326,7 +326,7 @@ S&P 500の株をプットオプションで1回だけ守ると、保険料がい
 |---|---|
 | 詳細説明 | [lab_16/README.ja.md](lab_16/README.ja.md) |
 | 英語版 | [lab_16/README.md](lab_16/README.md) |
-| HTMLツール | `lab_16/put_price_tool.html` |
+| HTMLツール | [ブラウザーで開く](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html)（`lab_16/put_price_tool.html`） |
 | 照合スクリプト | `lab_16/check_prices.py` |
 | 入力データ | なし |
 | 正本出力 | 単体HTMLツール |
@@ -494,7 +494,7 @@ python3 lab_15/run_all.py
 
 図・CSV・スクリプトごとのログは `lab_15/results/` に直接出力される。
 
-`lab_16` は `lab_16/put_price_tool.html` をブラウザーで直接開く。値段の照合には、Pythonの標準ライブラリとNode.jsを使う。
+`lab_16` は[公開ページ](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html)を開くか、`lab_16/put_price_tool.html` をブラウザーで直接開く。値段の照合には、Pythonの標準ライブラリとNode.jsを使う。
 
 ```bash
 python3 lab_16/check_prices.py

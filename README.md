@@ -320,7 +320,7 @@ The tool shows, by moving sliders, what it costs to protect an S&P 500 stock pos
 |---|---|
 | Details | [lab_16/README.md](lab_16/README.md) |
 | Japanese | [lab_16/README.ja.md](lab_16/README.ja.md) |
-| HTML tool | `lab_16/put_price_tool.html` |
+| HTML tool | [Open in the browser](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html) (`lab_16/put_price_tool.html`) |
 | Check script | `lab_16/check_prices.py` |
 | Input data | None |
 | Canonical output | Standalone HTML tool |
@@ -488,7 +488,7 @@ python3 lab_15/run_all.py
 
 The runner writes figures, CSVs, and per-script logs directly to `lab_15/results/`.
 
-For `lab_16`, open `lab_16/put_price_tool.html` directly in a browser. The price check needs only the Python standard library and Node.js.
+For `lab_16`, open the [published page](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html) or open `lab_16/put_price_tool.html` directly in a browser. The price check needs only the Python standard library and Node.js.
 
 ```bash
 python3 lab_16/check_prices.py

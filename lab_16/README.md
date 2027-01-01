@@ -8,10 +8,9 @@ This is not a trading strategy or investment advice. Prices come from a model ba
 
 ## Open the Tool
 
-1. Open [put_price_tool.html](put_price_tool.html) and save it with "Download raw file" at the top right.
-2. Open the saved file in a browser.
+**[Open the simulator](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html)**
 
-Nothing needs to be installed and no market data is required. Your inputs never leave the page. Only the fonts are loaded from Google Fonts, and the tool also works offline. The screen is in Japanese; the tables below translate the labels.
+It runs in the browser. Nothing needs to be installed and no market data is required. To keep a copy, save [put_price_tool.html](put_price_tool.html) and open it in a browser. Your inputs never leave the page. Only the fonts are loaded from Google Fonts, and the tool also works offline. The screen is in Japanese; the tables below translate the labels.
 
 ## Files
 

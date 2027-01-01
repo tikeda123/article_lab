@@ -8,10 +8,9 @@ S&P 500の株をプットオプションで1回だけ守ると、保険料がい
 
 ## 開き方
 
-1. [put_price_tool.html](put_price_tool.html) を開き、右上の「Download raw file」で保存する。
-2. 保存したファイルをブラウザーで開く。
+**[シミュレーターを開く](https://tikeda123.github.io/article_lab/lab_16/put_price_tool.html)**
 
-インストールは不要で、市場データも要らない。入力した値はページの外へ送られない。文字の形だけをGoogle Fontsから読み込むが、つながらなくても動く。
+リンクを押すと、ブラウザーでそのまま使える。インストールは不要で、市場データも要らない。手元に置きたい場合は、[put_price_tool.html](put_price_tool.html) を保存してブラウザーで開く。入力した値はページの外へ送られない。文字の形だけをGoogle Fontsから読み込むが、つながらなくても動く。
 
 ## ファイル
 
