@@ -25,6 +25,7 @@ It runs in the browser. Nothing needs to be installed and no market data is requ
 | File | Content |
 |---|---|
 | `put_price_tool.html` | The tool: HTML, CSS, and JavaScript in one file |
+| `card.png` | The image shown when a link to the tool is posted on X and similar services |
 | `check_prices.py` | Checks the prices against a separately written calculation |
 | `get_data.py` | Downloads the market data from the official sources |
 | `experiment.py` | Tests your own conditions on past markets |
