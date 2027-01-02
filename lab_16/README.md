@@ -186,7 +186,7 @@ The script compares the tool's prices with a separately written Python calculati
 
 ## Limits
 
-- One-year prices have not been checked against market quotes. Bid-ask spreads also widen sharply in a crash.
+- The simulator's prices differ from market prices. Against SPX quotes (bid-ask midpoints) on December 31, 2026, its one-year puts came out about 2% too low at 10% below the index, 9% too low at 15% below, and 17% too low at 20% below. A six-month put 20% below was about 29% too low. The error changes from day to day, and prices tend to come out too high when the VIX is low. The [article manuscript](article/put_insurance_part1_qiita.md) (Japanese) has the details. The quotes cannot be redistributed, so the code and data for this comparison are not included. Bid-ask spreads also widen sharply in a crash.
 - One XSP contract (the small S&P 500 option) covers about $73,450 of stocks. You cannot buy protection for only $10,000, so read the percentages rather than the dollar amounts.
 - The default S&P 500 level, interest rate, and dividend yield are from around November 30, 2026. They do not update.
 - Only a single purchase is covered, not buying again after expiry.
